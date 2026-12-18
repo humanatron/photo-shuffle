@@ -1,0 +1,53 @@
+import Foundation
+
+enum ShuffleRangeKind: String, Codable, CaseIterable, Identifiable {
+    case all, lastMonth, thisYear, custom, album, onThisDay, screenshots
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all: return "All photos"
+        case .lastMonth: return "Last month"
+        case .thisYear: return "This year"
+        case .custom: return "Custom dates"
+        case .album: return "One album"
+        case .onThisDay: return "On this day"
+        case .screenshots: return "Screenshots only"
+        }
+    }
+}
+
+/// Which photos go into the shuffle. Saved in the App Group so the widget can show it.
+struct ShuffleRange: Codable, Equatable {
+    var kind: ShuffleRangeKind = .all
+    var customStart: Date = Calendar.current.date(byAdding: .month, value: -6, to: Date()) ?? Date()
+    var customEnd: Date = Date()
+    var albumID: String?
+    var albumTitle: String?
+
+    static func load() -> ShuffleRange {
+        guard let data = AppGroup.defaults.data(forKey: SharedKeys.shuffleRange),
+              let range = try? JSONDecoder().decode(ShuffleRange.self, from: data) else { return ShuffleRange() }
+        return range
+    }
+
+    func save() {
+        if let data = try? JSONEncoder().encode(self) {
+            AppGroup.defaults.set(data, forKey: SharedKeys.shuffleRange)
+        }
+    }
+
+    var summary: String {
+        switch kind {
+        case .custom:
+            let f = DateFormatter()
+            f.dateStyle = .medium
+            return "\(f.string(from: customStart)) to \(f.string(from: customEnd))"
+        case .album:
+            return albumTitle ?? "Album"
+        default:
+            return kind.title
+        }
+    }
+}

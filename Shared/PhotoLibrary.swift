@@ -1,0 +1,151 @@
+import Foundation
+import Photos
+
+enum PhotoLibraryError: LocalizedError {
+    case noAccess, photoMissing, albumMissing, noAlbumChosen
+
+    var errorDescription: String? {
+        switch self {
+        case .noAccess: return "Allow full Photos access in the app"
+        case .photoMissing: return "That photo is gone"
+        case .albumMissing: return "Album not found"
+        case .noAlbumChosen: return "Pick an album: hold the widget, Edit Widget"
+        }
+    }
+}
+
+struct AlbumInfo: Identifiable, Hashable {
+    let id: String
+    let title: String
+}
+
+/// Small wrappers around PhotoKit used by both the app and the widget.
+enum PhotoLibrary {
+    static let toDeleteTitle = "To delete"
+    static let testAlbumTitle = "Shuffle test"
+
+    static var hasFullAccess: Bool {
+        PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized
+    }
+
+    static func asset(_ id: String) -> PHAsset? {
+        PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject
+    }
+
+    static func album(_ id: String) -> PHAssetCollection? {
+        PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil).firstObject
+    }
+
+    /// Finds the album saved under `key`, or a regular album with this title, or creates one.
+    static func findOrCreateAlbum(title: String, key: String) async throws -> PHAssetCollection {
+        guard hasFullAccess else { throw PhotoLibraryError.noAccess }
+        let defaults = AppGroup.defaults
+        if let id = defaults.string(forKey: key), let existing = album(id) {
+            return existing
+        }
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "title == %@", title)
+        if let existing = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: options).firstObject {
+            defaults.set(existing.localIdentifier, forKey: key)
+            return existing
+        }
+        let placeholderID = Box<String>()
+        try await PHPhotoLibrary.shared().performChanges {
+            let request = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
+            placeholderID.value = request.placeholderForCreatedAssetCollection.localIdentifier
+        }
+        guard let id = placeholderID.value, let created = album(id) else { throw PhotoLibraryError.albumMissing }
+        defaults.set(id, forKey: key)
+        return created
+    }
+
+    static func toDeleteAlbum() async throws -> PHAssetCollection {
+        try await findOrCreateAlbum(title: toDeleteTitle, key: SharedKeys.toDeleteAlbumID)
+    }
+
+    /// The To delete album if it already exists (never creates it).
+    static func existingToDeleteAlbum() -> PHAssetCollection? {
+        if let id = AppGroup.defaults.string(forKey: SharedKeys.toDeleteAlbumID), let a = album(id) { return a }
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "title == %@", toDeleteTitle)
+        return PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: options).firstObject
+    }
+
+    static func add(_ assetID: String, to album: PHAssetCollection) async throws {
+        guard let asset = asset(assetID) else { throw PhotoLibraryError.photoMissing }
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCollectionChangeRequest(for: album)?.addAssets([asset] as NSArray)
+        }
+    }
+
+    static func remove(_ assetID: String, from album: PHAssetCollection) async throws {
+        guard let asset = asset(assetID) else { throw PhotoLibraryError.photoMissing }
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCollectionChangeRequest(for: album)?.removeAssets([asset] as NSArray)
+        }
+    }
+
+    static func remove(_ assetIDs: [String], from album: PHAssetCollection) async throws {
+        let assets = PHAsset.fetchAssets(withLocalIdentifiers: assetIDs, options: nil)
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCollectionChangeRequest(for: album)?.removeAssets(assets)
+        }
+    }
+
+    static func setFavourite(_ assetID: String, _ value: Bool) async throws {
+        guard let asset = asset(assetID) else { throw PhotoLibraryError.photoMissing }
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetChangeRequest(for: asset).isFavorite = value
+        }
+    }
+
+    static func isFavourite(_ assetID: String) -> Bool {
+        asset(assetID)?.isFavorite ?? false
+    }
+
+    static func contains(_ assetID: String, album: PHAssetCollection) -> Bool {
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "localIdentifier == %@", assetID)
+        options.fetchLimit = 1
+        return PHAsset.fetchAssets(in: album, options: options).count > 0
+    }
+
+    static func assetIDs(in album: PHAssetCollection) -> [String] {
+        let options = PHFetchOptions()
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        let result = PHAsset.fetchAssets(in: album, options: options)
+        var ids: [String] = []
+        ids.reserveCapacity(result.count)
+        result.enumerateObjects { asset, _, _ in ids.append(asset.localIdentifier) }
+        return ids
+    }
+
+    /// Really deletes every photo in the album. iOS always shows its own confirmation first.
+    /// Deleted photos go to Recently Deleted for 30 days.
+    static func deleteAllPhotos(in album: PHAssetCollection) async throws {
+        let assets = PHAsset.fetchAssets(in: album, options: nil)
+        guard assets.count > 0 else { return }
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetChangeRequest.deleteAssets(assets)
+        }
+    }
+
+    /// Regular albums the user made, for the album pickers.
+    static func userAlbums() -> [AlbumInfo] {
+        let result = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: nil)
+        var albums: [AlbumInfo] = []
+        result.enumerateObjects { collection, _, _ in
+            albums.append(AlbumInfo(id: collection.localIdentifier, title: collection.localizedTitle ?? "Untitled"))
+        }
+        return albums.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+    }
+
+    /// The newest photo in the library, used by the test widget before a shuffle exists.
+    static func newestPhotoID() -> String? {
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "mediaType == %d", PHAssetMediaType.image.rawValue)
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        options.fetchLimit = 1
+        return PHAsset.fetchAssets(with: options).firstObject?.localIdentifier
+    }
+}
