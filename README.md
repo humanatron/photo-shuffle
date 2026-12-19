@@ -53,7 +53,7 @@ Once it's proven you can remove the test widget from `Widget/PhotoShuffleWidgetB
 
 - **Shuffle range**: all photos, last month, this year, custom dates, one album, on this day, screenshots only.
 - **Shuffled list** of photo IDs saved in the App Group. The widget moves a pointer along it, so nothing repeats until the list runs out, then it reshuffles.
-- **Thumbnails** about 600 px, saved in the App Group; the widget only loads these (widgets have about 30 MB of memory). Photos that are only in iCloud are skipped, never downloaded by the widget.
+- **Thumbnails** about 600 px, saved in the App Group; the widget only loads these (widgets have about 30 MB of memory). The app downloads small copies of iCloud photos ahead of time; the widget never downloads, and falls back to the phone's own small preview.
 - **Widget sizes**: Small (photo with 2 corner buttons), Medium (photo left, 4 buttons right), Large (photo on top, 6 buttons below).
 - **Edit Widget settings**: the album for *Add to album*, and what each of the 6 button slots does. Each widget has its own settings.
 - **Actions**: Next; Delete (to the To delete album); Favourite (toggles); Add to album (toggles); Undo (last 30 steps); Share (opens the app with the share sheet); tap the photo to open it full size.

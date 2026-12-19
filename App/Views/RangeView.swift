@@ -56,7 +56,7 @@ struct RangeView: View {
                 } header: {
                     Text("Shuffle these photos")
                 } footer: {
-                    Text("Photos only. Live Photos show as stills. Photos that are only in iCloud are skipped by the widget.")
+                    Text("Photos only. Live Photos show as stills. Photos stored in iCloud are included; the app fetches small copies ahead of time.")
                 }
 
                 Section("Now shuffling") {

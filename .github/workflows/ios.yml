@@ -74,7 +74,15 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          # Accept the key with or without the BEGIN/END lines, and with Windows line endings.
+          body=$(printf '%s' "$ASC_KEY_P8" | tr -d '\r' | grep -v -- '-----' | tr -d ' \n\t')
+          {
+            echo "-----BEGIN PRIVATE KEY-----"
+            printf '%s' "$body" | fold -w 64
+            echo
+            echo "-----END PRIVATE KEY-----"
+          } > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          echo "Key file: $(wc -l < "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8") lines, body ${#body} characters"
           sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ci/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
       - name: Archive
         if: steps.check.outputs.ready == 'true'

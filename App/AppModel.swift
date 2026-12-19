@@ -41,7 +41,7 @@ final class AppModel {
 
         // Keep a few thumbnails ready ahead of the widget.
         if !state.ids.isEmpty, hasAnyAccess {
-            let upcoming = Array(state.ids.dropFirst(state.pointer).prefix(30))
+            let upcoming = Array(state.ids.dropFirst(state.pointer).prefix(100))
             Task.detached(priority: .utility) { ThumbnailCache.prewarm(upcoming) }
         }
     }

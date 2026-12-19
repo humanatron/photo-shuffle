@@ -23,7 +23,7 @@ enum ShuffleBuilder {
 
         // Start fresh thumbnails and make the first batch before the widget asks.
         ThumbnailCache.removeAll()
-        let first = Array(ids.prefix(40))
+        let first = Array(ids.prefix(100))
         await Task.detached(priority: .userInitiated) { ThumbnailCache.prewarm(first.prefix(5)) }.value
         WidgetCenter.shared.reloadAllTimelines()
         Task.detached(priority: .utility) { ThumbnailCache.prewarm(first.dropFirst(5)) }

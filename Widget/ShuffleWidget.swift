@@ -62,8 +62,8 @@ struct ShuffleProvider: AppIntentTimelineProvider {
             changed = true
         }
 
-        // Find the next photo that has a small image on this phone. Photos that are gone,
-        // or only in iCloud, are dropped from the list instead of downloaded.
+        // Find the next photo that has an image on this phone (a saved thumbnail, or the phone's
+        // own small preview for iCloud photos). Photos that are gone are dropped from the list.
         var attempts = 0
         while let id = state.currentID, attempts < 15 {
             if let image = ThumbnailCache.image(for: id) {
