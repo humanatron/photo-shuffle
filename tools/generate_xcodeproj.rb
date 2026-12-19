@@ -74,7 +74,7 @@ widget.build_configurations.each do |c|
   s = c.build_settings
   s.merge!(common)
   s['PRODUCT_NAME'] = '$(TARGET_NAME)'
-  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(BUNDLE_ID_PREFIX).photoshuffle.widget'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = '$(BUNDLE_ID_PREFIX).photoshuffle.widgetext'
   s['INFOPLIST_FILE'] = 'Widget/Info.plist'
   s['CODE_SIGN_ENTITLEMENTS'] = 'Widget/PhotoShuffleWidget.entitlements'
   s['INFOPLIST_KEY_CFBundleDisplayName'] = 'Photo Shuffle Widget'
