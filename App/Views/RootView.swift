@@ -57,6 +57,11 @@ struct MainPhotoScreen: View {
                 }
             }
         }
+        .task {
+            // Have the first Screenshot Sweep batch ready before the game is even opened.
+            let ids = PhotoLibrary.screenshotIDs()
+            SweepImages.prefetch(ids, from: 0)
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:

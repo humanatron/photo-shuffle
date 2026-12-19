@@ -55,7 +55,11 @@ struct ScreenshotSweepView: View {
             .toolbarColorScheme(.dark, for: .navigationBar)
             .sensoryFeedback(.impact(weight: .light), trigger: haptic)
         }
-        .onAppear { ids = PhotoLibrary.screenshotIDs() }
+        .onAppear {
+            ids = PhotoLibrary.screenshotIDs()
+            // Start downloading the first batch while you read the rules.
+            SweepImages.prefetch(ids, from: 0)
+        }
     }
 
     // MARK: Ready
@@ -276,6 +280,7 @@ struct ScreenshotSweepView: View {
     private func restart() {
         phase = .ready
         ids = PhotoLibrary.screenshotIDs()
+        SweepImages.prefetch(ids, from: 0)
     }
 
     private func decide(delete: Bool) {
@@ -351,7 +356,7 @@ enum SweepImages {
     private static var cachedIDs: [String] = []
 
     static func prefetch(_ ids: [String], from index: Int) {
-        let upcoming = Array(ids.dropFirst(index).prefix(10))
+        let upcoming = Array(ids.dropFirst(index).prefix(25))
         let assets = PHAsset.fetchAssets(withLocalIdentifiers: upcoming, options: nil)
         var list: [PHAsset] = []
         assets.enumerateObjects { asset, _, _ in list.append(asset) }
