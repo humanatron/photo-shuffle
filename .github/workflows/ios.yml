@@ -84,6 +84,11 @@ jobs:
           } > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
           echo "Key file: $(wc -l < "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8") lines, body ${#body} characters"
           sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ci/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+      - name: Check the API key with Apple
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography || python3 -m pip install --quiet pyjwt cryptography
+          python3 ci/check_asc_key.py "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
       - name: Archive
         if: steps.check.outputs.ready == 'true'
         run: |
