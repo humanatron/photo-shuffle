@@ -56,8 +56,14 @@ jobs:
       - name: Check Apple setup
         id: check
         run: |
-          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8" ] || [ -z "$TEAM_ID" ] || [ -z "$BUNDLE_ID_PREFIX" ]; then
-            echo "Apple secrets not set yet, skipping TestFlight upload."
+          missing=""
+          [ -z "$ASC_KEY_ID" ] && missing="$missing ASC_KEY_ID(secret)"
+          [ -z "$ASC_ISSUER_ID" ] && missing="$missing ASC_ISSUER_ID(secret)"
+          [ -z "$ASC_KEY_P8" ] && missing="$missing ASC_KEY_P8(secret)"
+          [ -z "$TEAM_ID" ] && missing="$missing TEAM_ID(secret)"
+          [ -z "$BUNDLE_ID_PREFIX" ] && missing="$missing BUNDLE_ID_PREFIX(variable)"
+          if [ -n "$missing" ]; then
+            echo "Skipping TestFlight upload. Missing:$missing"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
