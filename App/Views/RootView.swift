@@ -5,25 +5,87 @@ struct RootView: View {
     @AppStorage("albumSetupDone", store: AppGroup.defaults) private var albumSetupDone = false
 
     var body: some View {
-        @Bindable var model = model
-        Group {
-            if model.hasAnyAccess {
-                TabView {
-                    RangeView()
-                        .tabItem { Label("Shuffle", systemImage: "shuffle") }
-                    TipsView()
-                        .tabItem { Label("Widget", systemImage: "square.grid.2x2") }
-                }
-                .sheet(isPresented: Binding(get: { !albumSetupDone && model.openedPhoto == nil },
+        if model.hasAnyAccess {
+            MainPhotoScreen()
+                .sheet(isPresented: Binding(get: { !albumSetupDone },
                                             set: { if !$0 { albumSetupDone = true } })) {
                     AlbumSetupView { albumSetupDone = true }
                 }
+        } else {
+            WelcomeView()
+        }
+    }
+}
+
+/// The app's main page: the photo, full screen. Settings and tips live behind the gear.
+struct MainPhotoScreen: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var showSettings = false
+    @State private var refresh = UUID()
+
+    private var target: OpenedPhoto? {
+        _ = refresh
+        if let opened = model.openedPhoto { return opened }
+        return ShuffleStore.load().currentID.map { OpenedPhoto(assetID: $0, share: false) }
+    }
+
+    var body: some View {
+        Group {
+            if let target {
+                PhotoDetailView(assetID: target.assetID, startSharing: target.share,
+                                isMain: true, onSettings: { showSettings = true })
+                    .id(model.openedPhoto?.id ?? target.assetID)
             } else {
-                WelcomeView()
+                NavigationStack {
+                    ContentUnavailableView {
+                        Label("No photos yet", systemImage: "photo.on.rectangle")
+                    } description: {
+                        Text("Pick which photos to shuffle in Settings.")
+                    } actions: {
+                        Button("Open Settings") { showSettings = true }
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button {
+                                showSettings = true
+                            } label: {
+                                Image(systemName: "gearshape")
+                            }
+                        }
+                    }
+                }
             }
         }
-        .sheet(item: $model.openedPhoto) { opened in
-            PhotoDetailView(assetID: opened.assetID, startSharing: opened.share)
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background:
+                // Next time the app opens from its icon, show the widget's current photo.
+                if !showSettings { model.openedPhoto = nil }
+            case .active:
+                refresh = UUID()
+            default:
+                break
+            }
+        }
+        .sheet(isPresented: $showSettings, onDismiss: {
+            // After changing the range or reshuffling, show the widget's current photo.
+            model.openedPhoto = nil
+            refresh = UUID()
+        }) {
+            SettingsView()
+        }
+    }
+}
+
+/// Everything that isn't the photo: what to shuffle, and widget tips.
+struct SettingsView: View {
+    var body: some View {
+        TabView {
+            RangeView()
+                .tabItem { Label("Shuffle", systemImage: "shuffle") }
+            TipsView()
+                .tabItem { Label("Widget", systemImage: "square.grid.2x2") }
         }
     }
 }

@@ -22,7 +22,7 @@ struct TipsView: View {
                     Row(symbol: "square.and.arrow.up", text: "Share opens the app with the photo ready to send.")
                     Row(symbol: "arrow.uturn.backward", text: "Undo reverses the last button you tapped.")
                     Row(symbol: "photo.on.rectangle", text: "Photos opens Apple's Photos app.")
-                    Row(symbol: "arrow.up.forward.app", text: "App opens this photo in Photo Shuffle.")
+                    Row(symbol: "arrow.up.forward.app", text: "App opens this photo in Photo Shuffle. The gear there has settings and these tips.")
                 }
                 Section {
                     Text("Use the arrows in the bottom corners for the next or previous photo. To make a photo tap go to the next photo instead, Edit Widget and turn off “Tap photo to open it in the app”.")
@@ -45,7 +45,7 @@ struct TipsView: View {
                 }
             }
             .navigationTitle("Widget")
-            .closeAppButton()
+            .settingsDoneButton()
         }
     }
 }

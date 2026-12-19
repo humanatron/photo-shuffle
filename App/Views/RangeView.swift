@@ -81,7 +81,7 @@ struct RangeView: View {
                 }
             }
             .navigationTitle("Shuffle")
-            .closeAppButton()
+            .settingsDoneButton()
             .onAppear {
                 albums = PhotoLibrary.userAlbums()
             }

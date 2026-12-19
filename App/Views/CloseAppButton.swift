@@ -22,11 +22,29 @@ struct CloseAppButton: View {
     }
 }
 
+/// Closes the Settings sheet.
+struct SettingsDoneButton: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { dismiss() }.bold()
+            }
+        }
+    }
+}
+
 extension View {
-    /// Adds the close-app X to the top right of a tab's screen.
-    func closeAppButton() -> some View {
-        toolbar {
-            ToolbarItem(placement: .topBarTrailing) { CloseAppButton() }
+    func settingsDoneButton() -> some View { modifier(SettingsDoneButton()) }
+}
+
+enum AppSuspender {
+    /// Sends the app to the background, like swiping up.
+    static func goHome() {
+        let selector = NSSelectorFromString("suspend")
+        if UIApplication.shared.responds(to: selector) {
+            UIApplication.shared.perform(selector)
         }
     }
 }

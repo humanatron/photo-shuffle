@@ -7,7 +7,9 @@ import WidgetKit
 struct OpenedPhoto: Identifiable {
     let assetID: String
     let share: Bool
-    var id: String { assetID + (share ? "#share" : "") }
+    /// New each time, so opening the same photo again from the widget still refreshes the screen.
+    let token = UUID()
+    var id: String { assetID + (share ? "#share" : "") + token.uuidString }
 }
 
 @MainActor

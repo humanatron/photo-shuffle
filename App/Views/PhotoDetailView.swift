@@ -5,6 +5,9 @@ import WidgetKit
 /// Opened from the widget: the photo full size, with the things you'd otherwise go to Photos for.
 struct PhotoDetailView: View {
     let startSharing: Bool
+    /// The app's main page (vs. opened on top of something): X leaves the app, and there's a gear.
+    var isMain = false
+    var onSettings: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @State private var assetID: String
@@ -21,8 +24,10 @@ struct PhotoDetailView: View {
     @State private var errorMessage: String?
     @State private var didAutoShare = false
 
-    init(assetID: String, startSharing: Bool) {
+    init(assetID: String, startSharing: Bool, isMain: Bool = false, onSettings: (() -> Void)? = nil) {
         self.startSharing = startSharing
+        self.isMain = isMain
+        self.onSettings = onSettings
         _assetID = State(initialValue: assetID)
     }
 
@@ -75,13 +80,23 @@ struct PhotoDetailView: View {
                     }
                     .accessibilityLabel("More")
                 }
+                if let onSettings {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            onSettings()
+                        } label: {
+                            circleIcon("gearshape")
+                        }
+                        .accessibilityLabel("Settings")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        dismiss()
+                        if isMain { AppSuspender.goHome() } else { dismiss() }
                     } label: {
                         circleIcon("xmark")
                     }
-                    .accessibilityLabel("Close")
+                    .accessibilityLabel(isMain ? "Close app" : "Close")
                 }
                 ToolbarItemGroup(placement: .bottomBar) {
                     Button {
@@ -227,6 +242,9 @@ struct PhotoDetailView: View {
         sameDay.removeAll { $0 == gone }
         if let index, !sameDay.isEmpty {
             assetID = sameDay[min(index, sameDay.count - 1)]
+        } else if isMain, let next = ShuffleStore.load().currentID {
+            sameDay = []
+            assetID = next
         } else {
             dismiss()
         }
