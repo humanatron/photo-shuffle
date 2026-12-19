@@ -14,19 +14,9 @@ struct PhotoInfo {
     var albums: [String] = []
     var hasLocation = false
 
-    /// What to type into Photos search: the file name without its extension (e.g. "IMG_4821"),
-    /// or the date and place when there's no file name.
-    var searchText: String {
-        if let filename, !filename.isEmpty {
-            return (filename as NSString).deletingPathExtension
-        }
-        var parts: [String] = []
-        if let date {
-            parts.append(date.formatted(.dateTime.month(.wide).day().year()))
-        }
-        if let searchPlace { parts.append(searchPlace) }
-        return parts.joined(separator: " ")
-    }
+    /// What to type into Photos search: the date, e.g. "December 3, 2024".
+    /// (iPhone Photos search doesn't match file names.)
+    var searchText: String { dateSearch ?? "" }
 
     static func load(for asset: PHAsset) async -> PhotoInfo {
         var info = PhotoInfo()

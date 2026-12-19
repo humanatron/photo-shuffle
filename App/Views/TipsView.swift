@@ -32,7 +32,7 @@ struct TipsView: View {
                     Text("Tips")
                 }
                 Section {
-                    Text("iOS doesn't let any app open a specific photo inside Apple's Photos app, and Share can't either. To find one: tap App on the widget to open the photo here, then tap the magnifying glass. It copies the photo's file name (like “IMG_4821”) and opens Photos. Tap Search, then paste. The “i” button shows everything the app can read about the photo; tap any line to copy it.")
+                    Text("iOS doesn't let any app open a specific photo inside Apple's Photos app, and Share can't either. To find one: tap App on the widget to open the photo here, then tap the magnifying glass. It copies the date the photo was taken (like “March 3, 2024”) and opens Photos. Tap Search, then paste. The “i” button shows everything the app can read about the photo; tap any line to copy it.")
                 } header: {
                     Text("Finding a photo in Apple Photos")
                 }
