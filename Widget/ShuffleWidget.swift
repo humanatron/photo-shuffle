@@ -16,6 +16,7 @@ struct ShuffleEntry: TimelineEntry {
     var image: UIImage?
     var isFavourite = false
     var slots: [Slot] = []
+    var colors: [ButtonColor] = []
     var canUndo = false
     var fillPhoto = true
     var canGoBack = false
@@ -45,7 +46,9 @@ struct ShuffleProvider: AppIntentTimelineProvider {
     private func makeEntry(_ config: ShuffleWidgetConfiguration, family: WidgetFamily, allowAutoAdvance: Bool) -> ShuffleEntry {
         var entry = ShuffleEntry(date: Date())
         entry.fillPhoto = config.fillPhoto
-        let chosen = Array(config.slots.filter { $0.action != .empty }.prefix(family.slotCount))
+        let chosenPairs = Array(zip(config.slots, config.colors).filter { $0.0.action != .empty }.prefix(family.slotCount))
+        let chosen = chosenPairs.map(\.0)
+        entry.colors = chosenPairs.map(\.1)
         entry.slots = chosen.map { slot in
             if let albumID = slot.albumID {
                 return .album(id: albumID, title: String(slot.title.dropFirst("Album: ".count)), contains: false)
@@ -105,6 +108,31 @@ struct ShuffleProvider: AppIntentTimelineProvider {
     }
 }
 
+extension ShuffleEntry {
+    func color(at index: Int) -> ButtonColor {
+        colors.indices.contains(index) ? colors[index] : .plain
+    }
+}
+
+extension ButtonColor {
+    var swiftUI: Color? {
+        switch self {
+        case .plain: return nil
+        case .red: return .red
+        case .orange: return .orange
+        case .yellow: return .yellow
+        case .green: return .green
+        case .mint: return .mint
+        case .teal: return .teal
+        case .blue: return .blue
+        case .indigo: return .indigo
+        case .purple: return .purple
+        case .pink: return .pink
+        case .brown: return .brown
+        }
+    }
+}
+
 extension WidgetFamily {
     var slotCount: Int {
         switch self {
@@ -149,11 +177,13 @@ struct ShuffleWidgetView: View {
                 ErrorBanner(message: entry.message)
                 Spacer()
                 HStack(spacing: 6) {
-                    NextHint()
-                    Spacer()
-                    ForEach(Array(entry.slots.enumerated()), id: \.offset) { _, slot in
-                        ActionButton(slot: slot, entry: entry, style: .compact)
+                    NavButton(direction: .back, entry: entry)
+                    Spacer(minLength: 0)
+                    ForEach(Array(entry.slots.enumerated()), id: \.offset) { index, slot in
+                        ActionButton(slot: slot, entry: entry, style: .compact, color: entry.color(at: index))
                     }
+                    Spacer(minLength: 0)
+                    NavButton(direction: .next, entry: entry)
                 }
             }
             .padding(8)
@@ -193,11 +223,14 @@ struct ShuffleWidgetView: View {
                 VStack(alignment: .leading) {
                     ErrorBanner(message: entry.message)
                     Spacer()
-                    NextHint()
+                    NavButton(direction: .back, entry: entry)
                 }
                 Spacer()
-                ButtonGrid(slots: entry.slots, entry: entry, columns: 2, style: .overlay)
-                    .frame(width: 136)
+                VStack(alignment: .trailing, spacing: 6) {
+                    NavButton(direction: .next, entry: entry)
+                    ButtonGrid(slots: entry.slots, entry: entry, columns: 2, style: .overlay)
+                        .frame(width: 136, height: 98)
+                }
             }
             .padding(10)
         }
@@ -210,7 +243,11 @@ struct ShuffleWidgetView: View {
             VStack(alignment: .leading, spacing: 8) {
                 ErrorBanner(message: entry.message)
                 Spacer()
-                NextHint()
+                HStack {
+                    NavButton(direction: .back, entry: entry)
+                    Spacer()
+                    NavButton(direction: .next, entry: entry)
+                }
                 ButtonGrid(slots: entry.slots, entry: entry, columns: 3, style: .overlay)
                     .frame(height: 92)
             }
@@ -231,31 +268,59 @@ struct ShuffleWidgetView: View {
     }
 }
 
-/// The photo as a Next button, with a small arrow in the corner as a hint.
+/// The photo as a Next button, with small Back and Next buttons in the bottom corners.
 struct TappablePhoto: View {
     let entry: ShuffleEntry
     let cornerRadius: CGFloat
 
     var body: some View {
-        let photo = PhotoView(image: entry.image)
-            .overlay(alignment: .bottomLeading) { NextHint().padding(6) }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        if let id = entry.assetID {
-            Button(intent: NextPhotoIntent(assetID: id)) { photo }
-                .buttonStyle(.plain)
-        } else {
-            photo
+        ZStack {
+            if let id = entry.assetID {
+                Button(intent: NextPhotoIntent(assetID: id)) { PhotoView(image: entry.image) }
+                    .buttonStyle(.plain)
+            } else {
+                PhotoView(image: entry.image)
+            }
+            VStack {
+                Spacer()
+                HStack {
+                    NavButton(direction: .back, entry: entry)
+                    Spacer()
+                    NavButton(direction: .next, entry: entry)
+                }
+            }
+            .padding(6)
         }
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 }
 
-struct NextHint: View {
+/// The small round Back and Next buttons on the photo.
+struct NavButton: View {
+    enum Direction { case back, next }
+    let direction: Direction
+    let entry: ShuffleEntry
+
     var body: some View {
-        Image(systemName: "arrow.forward")
-            .font(.system(size: 10, weight: .bold))
+        if let id = entry.assetID {
+            switch direction {
+            case .back:
+                Button(intent: PreviousPhotoIntent(assetID: id)) { face("arrow.backward") }
+                    .buttonStyle(.plain)
+                    .opacity(entry.canGoBack ? 1 : 0.4)
+            case .next:
+                Button(intent: NextPhotoIntent(assetID: id)) { face("arrow.forward") }
+                    .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func face(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 12, weight: .bold))
             .foregroundStyle(.white)
-            .frame(width: 20, height: 20)
-            .background(.black.opacity(0.35), in: Circle())
+            .frame(width: 28, height: 28)
+            .background(.black.opacity(0.4), in: Circle())
     }
 }
 
@@ -296,10 +361,11 @@ struct ButtonGrid: View {
     var body: some View {
         let rows = stride(from: 0, to: slots.count, by: columns).map { Array(slots[$0..<min($0 + columns, slots.count)]) }
         VStack(spacing: 6) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+            ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, row in
                 HStack(spacing: 6) {
-                    ForEach(Array(row.enumerated()), id: \.offset) { _, slot in
-                        ActionButton(slot: slot, entry: entry, style: style)
+                    ForEach(Array(row.enumerated()), id: \.offset) { offset, slot in
+                        ActionButton(slot: slot, entry: entry, style: style,
+                                     color: entry.color(at: rowIndex * columns + offset))
                     }
                 }
             }
@@ -313,6 +379,7 @@ struct ActionButton: View {
     let slot: Slot
     let entry: ShuffleEntry
     let style: Style
+    var color: ButtonColor = .plain
 
     var body: some View {
         if let id = entry.assetID {
@@ -371,7 +438,7 @@ struct ActionButton: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(tint == .primary ? .white : tint)
                 .frame(width: 34, height: 34)
-                .background(.black.opacity(0.45), in: Circle())
+                .background(color.swiftUI.map { (c: Color) -> Color in c.opacity(0.75) } ?? Color.black.opacity(0.45), in: Circle())
         case .labelled:
             VStack(spacing: 2) {
                 Image(systemName: symbol)
@@ -384,7 +451,14 @@ struct ActionButton: View {
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background {
+                let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+                if let c = color.swiftUI {
+                    shape.fill(c.opacity(0.35))
+                } else {
+                    shape.fill(.fill.tertiary)
+                }
+            }
         case .overlay:
             // Floating over the photo: frosted glass, always light text.
             VStack(spacing: 2) {
@@ -398,7 +472,13 @@ struct ActionButton: View {
                     .foregroundStyle(.white.opacity(0.9))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background {
+                let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+                ZStack {
+                    shape.fill(.ultraThinMaterial)
+                    if let c = color.swiftUI { shape.fill(c.opacity(0.5)) }
+                }
+            }
             .environment(\.colorScheme, .dark)
         }
     }

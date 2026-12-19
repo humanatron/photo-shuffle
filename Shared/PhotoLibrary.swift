@@ -59,6 +59,22 @@ enum PhotoLibrary {
         return created
     }
 
+    /// The user's own album chosen for Delete in the app, if any (nil means the app's "To delete").
+    static var customDeleteAlbumID: String? {
+        guard let id = AppGroup.defaults.string(forKey: SharedKeys.toDeleteAlbumID),
+              let album = album(id), album.localizedTitle != toDeleteTitle else { return nil }
+        return id
+    }
+
+    /// nil goes back to the app's own "To delete" album (found or made the next time it's needed).
+    static func setDeleteAlbum(id: String?) {
+        if let id {
+            AppGroup.defaults.set(id, forKey: SharedKeys.toDeleteAlbumID)
+        } else {
+            AppGroup.defaults.removeObject(forKey: SharedKeys.toDeleteAlbumID)
+        }
+    }
+
     static func toDeleteAlbum() async throws -> PHAssetCollection {
         try await findOrCreateAlbum(title: toDeleteTitle, key: SharedKeys.toDeleteAlbumID)
     }

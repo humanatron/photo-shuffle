@@ -13,6 +13,7 @@ struct PhotoDetailView: View {
     @State private var isFavourite = false
     @State private var markedForDeletion = false
     @State private var missing = false
+    @State private var dateTaken: String?
 
     var body: some View {
         NavigationStack {
@@ -28,8 +29,24 @@ struct PhotoDetailView: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .principal) {
+                    if let dateTaken {
+                        Text(dateTaken)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 32, height: 32)
+                            .background(.white.opacity(0.2), in: Circle())
+                    }
+                    .accessibilityLabel("Close")
                 }
                 ToolbarItemGroup(placement: .bottomBar) {
                     Button {
@@ -62,7 +79,8 @@ struct PhotoDetailView: View {
     }
 
     private func load() async {
-        guard PhotoLibrary.asset(assetID) != nil else { missing = true; return }
+        guard let asset = PhotoLibrary.asset(assetID) else { missing = true; return }
+        dateTaken = asset.creationDate?.formatted(date: .long, time: .omitted)
         isFavourite = PhotoLibrary.isFavourite(assetID)
         if let album = PhotoLibrary.existingToDeleteAlbum() {
             markedForDeletion = PhotoLibrary.contains(assetID, album: album)

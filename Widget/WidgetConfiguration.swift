@@ -21,6 +21,18 @@ enum WidgetAction: String, CaseIterable {
     }
 }
 
+/// A colour you can give a button, to tell albums apart at a glance.
+enum ButtonColor: String, AppEnum {
+    case plain, red, orange, yellow, green, mint, teal, blue, indigo, purple, pink, brown
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Colour"
+    static let caseDisplayRepresentations: [ButtonColor: DisplayRepresentation] = [
+        .plain: "No colour", .red: "Red", .orange: "Orange", .yellow: "Yellow", .green: "Green",
+        .mint: "Mint", .teal: "Teal", .blue: "Blue", .indigo: "Indigo", .purple: "Purple",
+        .pink: "Pink", .brown: "Brown",
+    ]
+}
+
 /// One choice for a button slot in Edit Widget: a built-in action, or "add to" one of your albums.
 struct SlotEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Button"
@@ -84,17 +96,25 @@ struct ShuffleWidgetConfiguration: WidgetConfigurationIntent {
     static let description = IntentDescription("Tap the photo for the next one. Each button can be an action or one of your albums.")
 
     @Parameter(title: "Button 1") var slot1: SlotEntity?
+    @Parameter(title: "Button 1 colour", default: .plain) var color1: ButtonColor
     @Parameter(title: "Button 2") var slot2: SlotEntity?
+    @Parameter(title: "Button 2 colour", default: .plain) var color2: ButtonColor
     @Parameter(title: "Button 3") var slot3: SlotEntity?
+    @Parameter(title: "Button 3 colour", default: .plain) var color3: ButtonColor
     @Parameter(title: "Button 4") var slot4: SlotEntity?
+    @Parameter(title: "Button 4 colour", default: .plain) var color4: ButtonColor
     @Parameter(title: "Button 5") var slot5: SlotEntity?
+    @Parameter(title: "Button 5 colour", default: .plain) var color5: ButtonColor
     @Parameter(title: "Button 6") var slot6: SlotEntity?
+    @Parameter(title: "Button 6 colour", default: .plain) var color6: ButtonColor
     @Parameter(title: "Photo fills the widget", default: true) var fillPhoto: Bool
 
     init() {}
 
     /// What a slot does when it hasn't been set.
     static let defaults: [WidgetAction] = [.delete, .back, .favourite, .undo, .share, .openApp]
+
+    var colors: [ButtonColor] { [color1, color2, color3, color4, color5, color6] }
 
     var slots: [SlotEntity] {
         zip([slot1, slot2, slot3, slot4, slot5, slot6], Self.defaults).map { $0 ?? .forAction($1) }

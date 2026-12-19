@@ -26,6 +26,18 @@ struct TipsView: View {
                     Row(symbol: "arrow.up.forward.app", text: "App opens this photo in Photo Shuffle.")
                 }
                 Section {
+                    Text("Tap the photo or the small arrow in the bottom right for the next photo, and the arrow in the bottom left to go back.")
+                    Text("Each button can have its own colour, to tell albums apart: Edit Widget, then “Button colour”.")
+                    Text("The Delete button moves photos into an album for review, never deletes them. Choose which album in the Shuffle tab.")
+                } header: {
+                    Text("Tips")
+                }
+                Section {
+                    Text("iOS doesn't let any app open a specific photo inside Apple's Photos app, and Share can't either. To find one: tap App on the widget to open the photo here, note the date shown at the top, then in Photos tap Search and type that date (for example “March 2024”).")
+                } header: {
+                    Text("Finding a photo in Apple Photos")
+                }
+                Section {
                     Text("Add the “Test: add to album” widget (Small) and tap its button. Then check the “Shuffle test” album in Photos. The widget and the Shuffle tab show whether it worked and whether it ran inside the widget.")
                 } header: {
                     Text("First test")
