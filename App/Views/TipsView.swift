@@ -16,7 +16,7 @@ struct TipsView: View {
                     Step(n: 3, text: "Each widget has its own buttons, so you can stack two with different albums.")
                 }
                 Section("What the buttons do") {
-                    Row(symbol: "hand.tap", text: "Tap the photo for the next one.")
+                    Row(symbol: "hand.tap", text: "Tap the photo to open it full size in Photo Shuffle, with details, share and search.")
                     Row(symbol: "heart", text: "Favourite toggles the heart in Photos.")
                     Row(symbol: "rectangle.stack.badge.plus", text: "An album button adds the photo to that album. Tap again to take it out.")
                     Row(symbol: "square.and.arrow.up", text: "Share opens the app with the photo ready to send.")
@@ -25,7 +25,7 @@ struct TipsView: View {
                     Row(symbol: "arrow.up.forward.app", text: "App opens this photo in Photo Shuffle.")
                 }
                 Section {
-                    Text("Tap the photo or the small arrow in the bottom right for the next photo, and the arrow in the bottom left to go back.")
+                    Text("Use the arrows in the bottom corners for the next or previous photo. To make a photo tap go to the next photo instead, Edit Widget and turn off “Tap photo to open it in the app”.")
                     Text("Each button's icon and label can have its own colour, to tell albums apart: Edit Widget, then “Button colour”.")
                     Text("To clear out photos: make an album like “To delete” in Photos, add it as a widget button, and tap it on photos you don't want. Later, open that album in Photos, select all and delete.")
                 } header: {

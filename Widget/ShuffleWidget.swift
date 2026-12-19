@@ -19,6 +19,7 @@ struct ShuffleEntry: TimelineEntry {
     var colors: [ButtonColor] = []
     var canUndo = false
     var fillPhoto = true
+    var tapOpensApp = true
     var canGoBack = false
     var message: String?
 
@@ -46,6 +47,7 @@ struct ShuffleProvider: AppIntentTimelineProvider {
     private func makeEntry(_ config: ShuffleWidgetConfiguration, family: WidgetFamily, allowAutoAdvance: Bool) -> ShuffleEntry {
         var entry = ShuffleEntry(date: Date())
         entry.fillPhoto = config.fillPhoto
+        entry.tapOpensApp = config.tapOpensApp
         let chosenPairs = Array(zip(config.slots, config.colors).filter { $0.0.action != .empty }.prefix(family.slotCount))
         let chosen = chosenPairs.map(\.0)
         entry.colors = chosenPairs.map(\.1)
@@ -166,27 +168,21 @@ struct ShuffleWidgetView: View {
 
     private var small: some View {
         ZStack {
-            // The whole photo is a Next button.
-            if let id = entry.assetID {
-                Button(intent: NextPhotoIntent(assetID: id)) {
-                    Color.clear.contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
+            PhotoTap(entry: entry) { Color.clear.contentShape(Rectangle()) }
             VStack(spacing: 0) {
                 ErrorBanner(message: entry.message)
                 Spacer()
-                HStack(spacing: 6) {
-                    NavButton(direction: .back, entry: entry)
+                HStack(spacing: 2) {
+                    NavButton(direction: .back, entry: entry, hitPadding: 4)
                     Spacer(minLength: 0)
                     ForEach(Array(entry.slots.enumerated()), id: \.offset) { index, slot in
                         ActionButton(slot: slot, entry: entry, style: .compact, color: entry.color(at: index))
                     }
                     Spacer(minLength: 0)
-                    NavButton(direction: .next, entry: entry)
+                    NavButton(direction: .next, entry: entry, hitPadding: 4)
                 }
             }
-            .padding(8)
+            .padding(4)
         }
         .containerBackground(for: .widget) {
             PhotoView(image: entry.image)
@@ -206,14 +202,9 @@ struct ShuffleWidgetView: View {
         .containerBackground(.background, for: .widget)
     }
 
-    /// The whole photo as a Next button, behind everything else.
-    @ViewBuilder private var photoTapArea: some View {
-        if let id = entry.assetID {
-            Button(intent: NextPhotoIntent(assetID: id)) {
-                Color.clear.contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
+    /// The whole photo, behind everything else: opens it in the app (or goes to the next one).
+    private var photoTapArea: some View {
+        PhotoTap(entry: entry) { Color.clear.contentShape(Rectangle()) }
     }
 
     private var fullMedium: some View {
@@ -275,12 +266,7 @@ struct TappablePhoto: View {
 
     var body: some View {
         ZStack {
-            if let id = entry.assetID {
-                Button(intent: NextPhotoIntent(assetID: id)) { PhotoView(image: entry.image) }
-                    .buttonStyle(.plain)
-            } else {
-                PhotoView(image: entry.image)
-            }
+            PhotoTap(entry: entry) { PhotoView(image: entry.image) }
             VStack {
                 Spacer()
                 HStack {
@@ -295,11 +281,32 @@ struct TappablePhoto: View {
     }
 }
 
-/// The small round Back and Next buttons on the photo.
+/// Tapping the photo: opens it in Photo Shuffle, or shows the next photo (a widget setting).
+struct PhotoTap<Content: View>: View {
+    let entry: ShuffleEntry
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if let id = entry.assetID {
+            if entry.tapOpensApp {
+                Link(destination: DeepLink.photo(id)) { content() }
+            } else {
+                Button(intent: NextPhotoIntent(assetID: id)) { content() }
+                    .buttonStyle(.plain)
+            }
+        } else {
+            content()
+        }
+    }
+}
+
+/// The small round Back and Next buttons on the photo. The tap area is bigger than the circle,
+/// so a slightly-off tap still counts as Back/Next rather than opening the photo.
 struct NavButton: View {
     enum Direction { case back, next }
     let direction: Direction
     let entry: ShuffleEntry
+    var hitPadding: CGFloat = 8
 
     var body: some View {
         if let id = entry.assetID {
@@ -321,6 +328,8 @@ struct NavButton: View {
             .foregroundStyle(.white)
             .frame(width: 28, height: 28)
             .background(.black.opacity(0.4), in: Circle())
+            .padding(hitPadding)
+            .contentShape(Rectangle())
     }
 }
 
