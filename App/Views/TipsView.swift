@@ -27,13 +27,13 @@ struct TipsView: View {
                 }
                 Section {
                     Text("Tap the photo or the small arrow in the bottom right for the next photo, and the arrow in the bottom left to go back.")
-                    Text("Each button can have its own colour, to tell albums apart: Edit Widget, then “Button colour”.")
+                    Text("Each button's icon and label can have its own colour, to tell albums apart: Edit Widget, then “Button colour”.")
                     Text("The Delete button moves photos into an album for review, never deletes them. Choose which album in the Shuffle tab.")
                 } header: {
                     Text("Tips")
                 }
                 Section {
-                    Text("iOS doesn't let any app open a specific photo inside Apple's Photos app, and Share can't either. To find one: tap App on the widget to open the photo here, then tap the magnifying glass. It copies a search like “March 3, 2024 Calgary” and opens Photos. Tap Search, then paste. The “i” button shows everything the app can read about the photo.")
+                    Text("iOS doesn't let any app open a specific photo inside Apple's Photos app, and Share can't either. To find one: tap App on the widget to open the photo here, then tap the magnifying glass. It copies the photo's file name (like “IMG_4821”) and opens Photos. Tap Search, then paste. The “i” button shows everything the app can read about the photo; tap any line to copy it.")
                 } header: {
                     Text("Finding a photo in Apple Photos")
                 }
@@ -46,6 +46,7 @@ struct TipsView: View {
                 }
             }
             .navigationTitle("Widget")
+            .closeAppButton()
         }
     }
 }

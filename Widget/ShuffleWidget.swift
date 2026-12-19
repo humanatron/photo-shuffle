@@ -432,51 +432,48 @@ struct ActionButton: View {
 
     @ViewBuilder
     private func face(_ title: String, _ symbol: String, tint: Color = .primary) -> some View {
+        // A chosen button colour tints the icon and label; the button itself keeps its normal look.
+        let custom = color.swiftUI
         switch style {
         case .compact:
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(tint == .primary ? .white : tint)
+                .foregroundStyle(custom ?? (tint == .primary ? .white : tint))
                 .frame(width: 34, height: 34)
-                .background(color.swiftUI.map { (c: Color) -> Color in c.opacity(0.75) } ?? Color.black.opacity(0.45), in: Circle())
+                .background(Color.black.opacity(0.55), in: Circle())
         case .labelled:
             VStack(spacing: 2) {
                 Image(systemName: symbol)
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(tint)
+                    .foregroundStyle(custom ?? tint)
                 Text(title)
                     .font(.caption2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(custom.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.secondary))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
-                let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
-                if let c = color.swiftUI {
-                    shape.fill(c.opacity(0.35))
-                } else {
-                    shape.fill(.fill.tertiary)
-                }
+                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.fill.tertiary)
             }
         case .overlay:
             // Floating over the photo: frosted glass, always light text.
             VStack(spacing: 2) {
                 Image(systemName: symbol)
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(tint == .primary ? .white : tint)
+                    .foregroundStyle(custom ?? (tint == .primary ? .white : tint))
                 Text(title)
                     .font(.caption2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(custom ?? .white.opacity(0.9))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
                 ZStack {
                     shape.fill(.ultraThinMaterial)
-                    if let c = color.swiftUI { shape.fill(c.opacity(0.5)) }
+                    shape.fill(Color.black.opacity(0.35))
                 }
             }
             .environment(\.colorScheme, .dark)

@@ -160,10 +160,10 @@ struct PhotoDetailView: View {
     }
 }
 
-/// The "i" panel: what the app can read about the photo, and a button to find it in Apple Photos.
+/// The "i" panel: what the app can read about the photo. Tap any row to copy it.
 struct PhotoInfoSheet: View {
     let info: PhotoInfo
-    @State private var copied = false
+    @State private var copiedText: String?
 
     var body: some View {
         NavigationStack {
@@ -171,47 +171,91 @@ struct PhotoInfoSheet: View {
                 Section {
                     Button {
                         info.copySearchAndOpenPhotos()
-                        copied = true
                     } label: {
-                        Label("Copy search & open Photos", systemImage: "magnifyingglass")
-                    }
-                    if !info.searchText.isEmpty {
-                        Text("“\(info.searchText)”")
-                            .font(.callout.monospaced())
-                            .textSelection(.enabled)
+                        Label("Copy “\(info.searchText)” & open Photos", systemImage: "magnifyingglass")
                     }
                 } footer: {
-                    Text("In Photos, tap Search, then tap the search bar and choose Paste. If nothing comes up, delete the place and search by date only.")
+                    Text("Apple doesn't let apps type into the Photos search for you. In Photos, tap Search, tap the search bar and choose Paste.")
                 }
-                Section("Details") {
+                Section {
+                    if let filename = info.filename { row("File name", filename) }
                     if let date = info.date {
-                        LabeledContent("Taken", value: date.formatted(date: .long, time: .shortened))
+                        row("Taken", date.formatted(date: .long, time: .shortened))
                     }
+                    if let dateSearch = info.dateSearch { row("Date", dateSearch) }
                     if let place = info.place {
-                        LabeledContent("Place", value: place)
-                    } else if info.hasLocation {
-                        LabeledContent("Place", value: "Has a location, name unavailable")
+                        row("Place", place)
                     } else {
-                        LabeledContent("Place", value: "No location saved")
+                        row("Place", info.hasLocation ? "Has a location, name unavailable" : "No location saved", copyable: false)
                     }
-                    if let filename = info.filename {
-                        LabeledContent("File name", value: filename)
-                    }
-                    if let size = info.size {
-                        LabeledContent("Size", value: size)
-                    }
-                    if !info.kind.isEmpty {
-                        LabeledContent("Type", value: info.kind.joined(separator: ", "))
-                    }
+                    if let size = info.size { row("Size", size) }
+                    if !info.kind.isEmpty { row("Type", info.kind.joined(separator: ", ")) }
+                } header: {
+                    Text("Details")
+                } footer: {
+                    Text("Tap any line to copy it.")
                 }
                 if !info.albums.isEmpty {
                     Section("In albums") {
-                        ForEach(info.albums, id: \.self) { Text($0) }
+                        ForEach(info.albums, id: \.self) { album in
+                            copyButton(album) { Text(album).foregroundStyle(.primary) }
+                        }
                     }
                 }
             }
             .navigationTitle("Photo details")
             .navigationBarTitleDisplayMode(.inline)
+            .overlay(alignment: .bottom) {
+                if let copiedText {
+                    Label("Copied \(copiedText)", systemImage: "checkmark.circle.fill")
+                        .lineLimit(1)
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(.regularMaterial, in: Capsule())
+                        .padding(.bottom, 24)
+                        .padding(.horizontal, 24)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.snappy, value: copiedText)
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ label: String, _ value: String, copyable: Bool = true) -> some View {
+        let content = LabeledContent {
+            Text(value).multilineTextAlignment(.trailing)
+        } label: {
+            Text(label).foregroundStyle(.primary)
+        }
+        if copyable {
+            copyButton(value) {
+                HStack {
+                    content
+                    Image(systemName: "doc.on.doc")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+        } else {
+            content
+        }
+    }
+
+    private func copyButton<Content: View>(_ value: String, @ViewBuilder label: () -> Content) -> some View {
+        Button {
+            UIPasteboard.general.string = value
+            copiedText = "“\(value)”"
+            Task {
+                try? await Task.sleep(for: .seconds(1.5))
+                if copiedText == "“\(value)”" { copiedText = nil }
+            }
+        } label: {
+            label()
+        }
+        .contextMenu {
+            Button("Copy", systemImage: "doc.on.doc") { UIPasteboard.general.string = value }
         }
     }
 }

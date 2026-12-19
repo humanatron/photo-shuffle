@@ -40,6 +40,7 @@ struct ToDeleteView: View {
                 }
             }
             .navigationTitle(PhotoLibrary.existingToDeleteAlbum()?.localizedTitle ?? "To delete")
+            .closeAppButton()
             .toolbar {
                 if !ids.isEmpty {
                     ToolbarItem(placement: .bottomBar) {

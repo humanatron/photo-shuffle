@@ -7,14 +7,19 @@ struct PhotoInfo {
     var date: Date?
     var place: String?          // e.g. "Calgary, Alberta"
     var searchPlace: String?    // the most specific place name, e.g. "Calgary"
+    var dateSearch: String? { date?.formatted(.dateTime.month(.wide).day().year()) }
     var filename: String?
     var size: String?
     var kind: [String] = []
     var albums: [String] = []
     var hasLocation = false
 
-    /// A phrase to type into Photos search, e.g. "December 3, 2024 Calgary".
+    /// What to type into Photos search: the file name without its extension (e.g. "IMG_4821"),
+    /// or the date and place when there's no file name.
     var searchText: String {
+        if let filename, !filename.isEmpty {
+            return (filename as NSString).deletingPathExtension
+        }
         var parts: [String] = []
         if let date {
             parts.append(date.formatted(.dateTime.month(.wide).day().year()))

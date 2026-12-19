@@ -98,6 +98,7 @@ struct RangeView: View {
                 }
             }
             .navigationTitle("Shuffle")
+            .closeAppButton()
             .onAppear {
                 albums = PhotoLibrary.userAlbums()
                 deleteAlbumID = PhotoLibrary.customDeleteAlbumID ?? ""
