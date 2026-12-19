@@ -4,11 +4,12 @@ import WidgetKit
 
 /// Built-in things a button can do.
 enum WidgetAction: String, CaseIterable {
-    case next, delete, favourite, undo, share, openPhotos, openApp, empty
+    case next, back, delete, favourite, undo, share, openPhotos, openApp, empty
 
     var title: String {
         switch self {
         case .next: return "Next"
+        case .back: return "Back (previous photo)"
         case .delete: return "Delete (to the To delete album)"
         case .favourite: return "Favourite"
         case .undo: return "Undo"
@@ -88,11 +89,12 @@ struct ShuffleWidgetConfiguration: WidgetConfigurationIntent {
     @Parameter(title: "Button 4") var slot4: SlotEntity?
     @Parameter(title: "Button 5") var slot5: SlotEntity?
     @Parameter(title: "Button 6") var slot6: SlotEntity?
+    @Parameter(title: "Photo fills the widget", default: true) var fillPhoto: Bool
 
     init() {}
 
     /// What a slot does when it hasn't been set.
-    static let defaults: [WidgetAction] = [.delete, .undo, .favourite, .share, .openPhotos, .openApp]
+    static let defaults: [WidgetAction] = [.delete, .back, .favourite, .undo, .share, .openApp]
 
     var slots: [SlotEntity] {
         zip([slot1, slot2, slot3, slot4, slot5, slot6], Self.defaults).map { $0 ?? .forAction($1) }

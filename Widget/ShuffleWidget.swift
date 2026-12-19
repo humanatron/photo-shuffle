@@ -17,6 +17,8 @@ struct ShuffleEntry: TimelineEntry {
     var isFavourite = false
     var slots: [Slot] = []
     var canUndo = false
+    var fillPhoto = true
+    var canGoBack = false
     var message: String?
 
     static let placeholder = ShuffleEntry(date: Date(), slots: ShuffleWidgetConfiguration.defaults.map { .action($0) })
@@ -42,6 +44,7 @@ struct ShuffleProvider: AppIntentTimelineProvider {
 
     private func makeEntry(_ config: ShuffleWidgetConfiguration, family: WidgetFamily, allowAutoAdvance: Bool) -> ShuffleEntry {
         var entry = ShuffleEntry(date: Date())
+        entry.fillPhoto = config.fillPhoto
         let chosen = Array(config.slots.filter { $0.action != .empty }.prefix(family.slotCount))
         entry.slots = chosen.map { slot in
             if let albumID = slot.albumID {
@@ -96,6 +99,7 @@ struct ShuffleProvider: AppIntentTimelineProvider {
             return .album(id: albumID, title: title, contains: contains)
         }
         entry.canUndo = !state.history.isEmpty
+        entry.canGoBack = state.pointer > 0
         entry.message = WidgetStatus.recentError
         return entry
     }
@@ -125,8 +129,8 @@ struct ShuffleWidgetView: View {
             } else {
                 switch family {
                 case .systemSmall: small
-                case .systemMedium: medium
-                default: large
+                case .systemMedium: if entry.fillPhoto { fullMedium } else { medium }
+                default: if entry.fillPhoto { fullLarge } else { large }
                 }
             }
         }
@@ -170,6 +174,49 @@ struct ShuffleWidgetView: View {
         }
         .padding(10)
         .containerBackground(.background, for: .widget)
+    }
+
+    /// The whole photo as a Next button, behind everything else.
+    @ViewBuilder private var photoTapArea: some View {
+        if let id = entry.assetID {
+            Button(intent: NextPhotoIntent(assetID: id)) {
+                Color.clear.contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var fullMedium: some View {
+        ZStack {
+            photoTapArea
+            HStack(alignment: .bottom, spacing: 8) {
+                VStack(alignment: .leading) {
+                    ErrorBanner(message: entry.message)
+                    Spacer()
+                    NextHint()
+                }
+                Spacer()
+                ButtonGrid(slots: entry.slots, entry: entry, columns: 2, style: .overlay)
+                    .frame(width: 136)
+            }
+            .padding(10)
+        }
+        .containerBackground(for: .widget) { PhotoView(image: entry.image) }
+    }
+
+    private var fullLarge: some View {
+        ZStack {
+            photoTapArea
+            VStack(alignment: .leading, spacing: 8) {
+                ErrorBanner(message: entry.message)
+                Spacer()
+                NextHint()
+                ButtonGrid(slots: entry.slots, entry: entry, columns: 3, style: .overlay)
+                    .frame(height: 92)
+            }
+            .padding(10)
+        }
+        .containerBackground(for: .widget) { PhotoView(image: entry.image) }
     }
 
     private var large: some View {
@@ -244,6 +291,7 @@ struct ButtonGrid: View {
     let slots: [Slot]
     let entry: ShuffleEntry
     let columns: Int
+    var style: ActionButton.Style = .labelled
 
     var body: some View {
         let rows = stride(from: 0, to: slots.count, by: columns).map { Array(slots[$0..<min($0 + columns, slots.count)]) }
@@ -251,7 +299,7 @@ struct ButtonGrid: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(spacing: 6) {
                     ForEach(Array(row.enumerated()), id: \.offset) { _, slot in
-                        ActionButton(slot: slot, entry: entry, style: .labelled)
+                        ActionButton(slot: slot, entry: entry, style: style)
                     }
                 }
             }
@@ -260,7 +308,7 @@ struct ButtonGrid: View {
 }
 
 struct ActionButton: View {
-    enum Style { case compact, labelled }
+    enum Style { case compact, labelled, overlay }
 
     let slot: Slot
     let entry: ShuffleEntry
@@ -287,6 +335,10 @@ struct ActionButton: View {
         case .next:
             Button(intent: NextPhotoIntent(assetID: id)) { face("Next", "arrow.right") }
                 .buttonStyle(.plain)
+        case .back:
+            Button(intent: PreviousPhotoIntent(assetID: id)) { face("Back", "arrow.left") }
+                .buttonStyle(.plain)
+                .opacity(entry.canGoBack ? 1 : 0.4)
         case .delete:
             Button(intent: MarkForDeletionIntent(assetID: id)) { face("Delete", "trash", tint: .red) }
                 .buttonStyle(.plain)
@@ -333,6 +385,21 @@ struct ActionButton: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        case .overlay:
+            // Floating over the photo: frosted glass, always light text.
+            VStack(spacing: 2) {
+                Image(systemName: symbol)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(tint == .primary ? .white : tint)
+                Text(title)
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundStyle(.white.opacity(0.9))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .environment(\.colorScheme, .dark)
         }
     }
 }
@@ -378,7 +445,7 @@ struct ShuffleWidget: Widget {
         }
         .configurationDisplayName("Photo Shuffle")
         .description("Shuffle your photos. Next, Delete, Favourite and more, right from the Home Screen.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
         .contentMarginsDisabled()
     }
 }

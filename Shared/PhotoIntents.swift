@@ -27,6 +27,27 @@ struct NextPhotoIntent: AppIntent {
     }
 }
 
+/// Goes back to the previous photo in the shuffle.
+struct PreviousPhotoIntent: AppIntent {
+    static let title: LocalizedStringResource = "Previous photo"
+    static let isDiscoverable: Bool = false
+
+    @Parameter(title: "Photo ID") var assetID: String
+
+    init() {}
+    init(assetID: String) { self.assetID = assetID }
+
+    func perform() async throws -> some IntentResult {
+        WidgetStatus.clear()
+        ShuffleStore.update { state in
+            guard state.currentID == assetID, state.pointer > 0 else { return }
+            state.pointer -= 1
+            state.lastAdvance = Date()
+        }
+        return .result()
+    }
+}
+
 /// "Delete" from the widget: adds the photo to the To delete album and shows the next one.
 /// Nothing is really deleted until you review the album in the app.
 struct MarkForDeletionIntent: AppIntent {
