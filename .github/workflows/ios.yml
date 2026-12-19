@@ -83,12 +83,16 @@ jobs:
             echo "-----END PRIVATE KEY-----"
           } > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
           echo "Key file: $(wc -l < "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8") lines, body ${#body} characters"
-          sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ci/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
       - name: Check the API key with Apple
         if: steps.check.outputs.ready == 'true'
         run: |
           python3 -m pip install --quiet --break-system-packages pyjwt cryptography || python3 -m pip install --quiet pyjwt cryptography
           python3 ci/check_asc_key.py "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+      - name: Create signing certificate and profiles
+        if: steps.check.outputs.ready == 'true'
+        env:
+          ASC_KEY_PATH: ${{ runner.temp }}/keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+        run: python3 ci/asc_signing.py setup
       - name: Archive
         if: steps.check.outputs.ready == 'true'
         run: |
@@ -99,13 +103,11 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/PhotoShuffle.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="Apple Distribution" \
+            APP_PROFILE_NAME="$APP_PROFILE_NAME" \
+            WIDGET_PROFILE_NAME="$WIDGET_PROFILE_NAME" \
             BUNDLE_ID_PREFIX="$BUNDLE_ID_PREFIX" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
@@ -113,14 +115,32 @@ jobs:
       - name: Upload to TestFlight
         if: steps.check.outputs.ready == 'true'
         run: |
+          python3 - <<'PY'
+          import json, os, plistlib
+          work = os.environ["RUNNER_TEMP"]
+          opts = {
+              "method": "app-store-connect",
+              "destination": "upload",
+              "signingStyle": "manual",
+              "signingCertificate": "Apple Distribution",
+              "teamID": os.environ["TEAM_ID"],
+              "provisioningProfiles": json.load(open(os.path.join(work, "export_profiles.json"))),
+              "manageAppVersionAndBuildNumber": False,
+          }
+          plistlib.dump(opts, open(os.path.join(work, "ExportOptions.plist"), "wb"))
+          PY
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/PhotoShuffle.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Remove temporary certificate and profiles
+        if: always() && steps.check.outputs.ready == 'true'
+        env:
+          ASC_KEY_PATH: ${{ runner.temp }}/keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8
+        run: python3 ci/asc_signing.py cleanup || true
       - name: Upload logs
         if: always() && steps.check.outputs.ready == 'true'
         uses: actions/upload-artifact@v4

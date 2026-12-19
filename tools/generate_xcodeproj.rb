@@ -67,6 +67,8 @@ app.build_configurations.each do |c|
   s['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon'
   s['ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME'] = 'AccentColor'
   s['ENABLE_PREVIEWS'] = 'YES'
+  # Empty locally (automatic signing); CI fills these in for manual App Store signing.
+  s['PROVISIONING_PROFILE_SPECIFIER'] = '$(APP_PROFILE_NAME)' if c.name == 'Release'
   s['LD_RUNPATH_SEARCH_PATHS'] = ['$(inherited)', '@executable_path/Frameworks']
 end
 
@@ -79,6 +81,7 @@ widget.build_configurations.each do |c|
   s['CODE_SIGN_ENTITLEMENTS'] = 'Widget/PhotoShuffleWidget.entitlements'
   s['INFOPLIST_KEY_CFBundleDisplayName'] = 'Photo Shuffle Widget'
   s['SKIP_INSTALL'] = 'YES'
+  s['PROVISIONING_PROFILE_SPECIFIER'] = '$(WIDGET_PROFILE_NAME)' if c.name == 'Release'
   s['APPLICATION_EXTENSION_API_ONLY'] = 'YES'
   s['LD_RUNPATH_SEARCH_PATHS'] = ['$(inherited)', '@executable_path/Frameworks', '@executable_path/../../Frameworks']
 end
