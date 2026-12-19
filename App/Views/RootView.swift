@@ -59,6 +59,7 @@ struct MainPhotoScreen: View {
         }
         .task {
             // Have the first Screenshot Sweep batch ready before the game is even opened.
+            PhotoImages.prefetchShuffle()
             let ids = PhotoLibrary.screenshotIDs()
             SweepImages.prefetch(ids, from: 0)
         }
@@ -69,6 +70,7 @@ struct MainPhotoScreen: View {
                 if !showSettings { model.openedPhoto = nil }
             case .active:
                 refresh = UUID()
+                PhotoImages.prefetchShuffle()
             default:
                 break
             }

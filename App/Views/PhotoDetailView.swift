@@ -200,6 +200,10 @@ struct PhotoDetailView: View {
         if sameDay.isEmpty || !sameDay.contains(assetID) {
             sameDay = PhotoLibrary.sameDayPhotoIDs(as: asset)
         }
+        // Download the neighbours you're likely to swipe to.
+        if let index = sameDay.firstIndex(of: assetID) {
+            PhotoImages.prefetch(Array(sameDay[max(0, index - 3)..<min(sameDay.count, index + 6)]))
+        }
         let id = assetID
         Task { info = await PhotoInfo.load(for: asset) }
         let screen = UIScreen.main.bounds.size

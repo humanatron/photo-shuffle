@@ -1,10 +1,46 @@
+import Photos
 import SwiftUI
 import UIKit
+
+/// Full-screen pictures: shows the widget's saved thumbnail at once, a quick preview next,
+/// then the sharp version, and downloads upcoming photos ahead of time.
+enum PhotoImages {
+    static let manager = PHCachingImageManager()
+
+    static var size: CGSize {
+        let screen = UIScreen.main.bounds.size
+        let scale = UIScreen.main.scale
+        return CGSize(width: screen.width * scale * 1.5, height: screen.height * scale * 1.5)
+    }
+
+    static var options: PHImageRequestOptions {
+        let options = PHImageRequestOptions()
+        options.deliveryMode = .opportunistic
+        options.resizeMode = .fast
+        options.isNetworkAccessAllowed = true
+        return options
+    }
+
+    static func prefetch(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        let result = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
+        var assets: [PHAsset] = []
+        result.enumerateObjects { asset, _, _ in assets.append(asset) }
+        manager.startCachingImages(for: assets, targetSize: size, contentMode: .aspectFit, options: options)
+    }
+
+    /// The current widget photo and the next ones in the shuffle.
+    static func prefetchShuffle(count: Int = 12) {
+        let state = ShuffleStore.load()
+        prefetch(Array(state.ids.dropFirst(state.pointer).prefix(count)))
+    }
+}
 
 /// One page of the full-screen viewer: the photo with pinch and double-tap zoom.
 struct PhotoPage: View {
     let assetID: String
     @State private var image: UIImage?
+    @State private var isSharp = false
 
     var body: some View {
         ZStack {
@@ -15,12 +51,25 @@ struct PhotoPage: View {
                 ProgressView().tint(.white)
             }
         }
-        .task(id: assetID) {
-            let screen = UIScreen.main.bounds.size
-            let scale = UIScreen.main.scale
-            image = await AssetImageLoader.image(for: assetID,
-                                                 targetSize: CGSize(width: screen.width * scale * 1.5,
-                                                                    height: screen.height * scale * 1.5))
+        .onAppear(perform: load)
+    }
+
+    private func load() {
+        if image == nil { image = ThumbnailCache.cachedImage(for: assetID) }
+        guard !isSharp, let asset = PhotoLibrary.asset(assetID) else { return }
+        PhotoImages.manager.requestImage(for: asset, targetSize: PhotoImages.size, contentMode: .aspectFit,
+                                         options: PhotoImages.options) { picture, info in
+            guard let picture else { return }
+            let degraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
+            DispatchQueue.main.async {
+                if degraded {
+                    // Use the quick preview only if it beats what's already showing.
+                    if let current = image, current.size.width * current.scale >= picture.size.width * picture.scale { return }
+                } else {
+                    isSharp = true
+                }
+                image = picture
+            }
         }
     }
 }
