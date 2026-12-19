@@ -1,12 +1,13 @@
 import SwiftUI
+import Photos
 import WidgetKit
 
-/// Opened from the widget: tap the photo to see it full size, or tap Share to send it (screen 5).
+/// Opened from the widget: the photo full size, with the things you'd otherwise go to Photos for.
 struct PhotoDetailView: View {
-    let assetID: String
     let startSharing: Bool
 
     @Environment(\.dismiss) private var dismiss
+    @State private var assetID: String
     @State private var image: UIImage?
     @State private var shareItems: [Any] = []
     @State private var isPreparingShare = false
@@ -15,20 +16,35 @@ struct PhotoDetailView: View {
     @State private var dateTaken: String?
     @State private var info: PhotoInfo?
     @State private var showInfo = false
+    @State private var showEditor = false
+    @State private var sameDay: [String] = []
+    @State private var errorMessage: String?
+    @State private var didAutoShare = false
+
+    init(assetID: String, startSharing: Bool) {
+        self.startSharing = startSharing
+        _assetID = State(initialValue: assetID)
+    }
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Color.black.ignoresSafeArea()
-                if let image {
-                    Image(uiImage: image).resizable().scaledToFit()
-                } else if missing {
-                    ContentUnavailableView("Photo not found", systemImage: "photo")
-                        .foregroundStyle(.white)
-                } else {
-                    ProgressView().tint(.white)
+            VStack(spacing: 0) {
+                ZStack {
+                    Color.black
+                    if let image {
+                        Image(uiImage: image).resizable().scaledToFit()
+                    } else if missing {
+                        ContentUnavailableView("Photo not found", systemImage: "photo")
+                            .foregroundStyle(.white)
+                    } else {
+                        ProgressView().tint(.white)
+                    }
+                }
+                if sameDay.count > 1 {
+                    SameDayStrip(ids: sameDay, selected: $assetID)
                 }
             }
+            .background(Color.black.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     if let dateTaken {
@@ -41,24 +57,29 @@ struct PhotoDetailView: View {
                     Button {
                         showInfo = true
                     } label: {
-                        Image(systemName: "info")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 32, height: 32)
-                            .background(.white.opacity(0.2), in: Circle())
+                        circleIcon("info")
                     }
                     .accessibilityLabel("Photo details")
                     .disabled(info == nil)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Copy date & open Photos", systemImage: "magnifyingglass") {
+                            info?.copySearchAndOpenPhotos()
+                        }
+                        Button("Hide photo", systemImage: "eye.slash") {
+                            Task { await hide() }
+                        }
+                    } label: {
+                        circleIcon("ellipsis")
+                    }
+                    .accessibilityLabel("More")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         dismiss()
                     } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 32, height: 32)
-                            .background(.white.opacity(0.2), in: Circle())
+                        circleIcon("xmark")
                     }
                     .accessibilityLabel("Close")
                 }
@@ -68,14 +89,15 @@ struct PhotoDetailView: View {
                     } label: {
                         Image(systemName: isFavourite ? "heart.fill" : "heart")
                     }
+                    .accessibilityLabel("Favourite")
                     Spacer()
                     Button {
-                        info?.copySearchAndOpenPhotos()
+                        showEditor = true
                     } label: {
-                        Image(systemName: "magnifyingglass")
+                        Image(systemName: "crop.rotate")
                     }
-                    .accessibilityLabel("Copy search and open Photos")
-                    .disabled(info == nil)
+                    .accessibilityLabel("Crop and rotate")
+                    .disabled(image == nil)
                     Spacer()
                     Button {
                         Task { await share() }
@@ -86,6 +108,14 @@ struct PhotoDetailView: View {
                             Image(systemName: "square.and.arrow.up")
                         }
                     }
+                    .accessibilityLabel("Share")
+                    Spacer()
+                    Button(role: .destructive) {
+                        Task { await delete() }
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                    .accessibilityLabel("Delete")
                 }
             }
             .toolbarBackground(.visible, for: .bottomBar)
@@ -95,20 +125,48 @@ struct PhotoDetailView: View {
                         .presentationDetents([.medium, .large])
                 }
             }
-            .task { await load() }
+            .fullScreenCover(isPresented: $showEditor) {
+                CropRotateView(assetID: assetID) { edited in
+                    if edited { Task { await load() } }
+                }
+            }
+            .alert("Something went wrong", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(errorMessage ?? "")
+            }
+            .task(id: assetID) { await load() }
         }
+    }
+
+    private func circleIcon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 15, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 32, height: 32)
+            .background(.white.opacity(0.2), in: Circle())
     }
 
     private func load() async {
         guard let asset = PhotoLibrary.asset(assetID) else { missing = true; return }
+        missing = false
+        shareItems = []
+        info = nil
         dateTaken = asset.creationDate?.formatted(date: .long, time: .omitted)
         isFavourite = PhotoLibrary.isFavourite(assetID)
+        if sameDay.isEmpty || !sameDay.contains(assetID) {
+            sameDay = PhotoLibrary.sameDayPhotoIDs(as: asset)
+        }
+        let id = assetID
         Task { info = await PhotoInfo.load(for: asset) }
         let screen = UIScreen.main.bounds.size
         let scale = UIScreen.main.scale
-        image = await AssetImageLoader.image(for: assetID,
-                                             targetSize: CGSize(width: screen.width * scale, height: screen.height * scale))
-        if startSharing {
+        let loaded = await AssetImageLoader.image(for: id,
+                                                  targetSize: CGSize(width: screen.width * scale, height: screen.height * scale))
+        guard id == assetID else { return }
+        image = loaded
+        if startSharing && !didAutoShare {
+            didAutoShare = true
             // Give the photo screen time to finish sliding up; iOS drops a sheet opened mid-animation.
             try? await Task.sleep(for: .milliseconds(700))
             await share()
@@ -135,7 +193,82 @@ struct PhotoDetailView: View {
             try await PhotoLibrary.setFavourite(assetID, newValue)
             isFavourite = newValue
             WidgetCenter.shared.reloadAllTimelines()
-        } catch {}
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Really deletes the photo. iOS asks to confirm, and it stays in Recently Deleted for 30 days.
+    private func delete() async {
+        do {
+            try await PhotoLibrary.delete(assetID)
+            photoGone()
+        } catch {
+            // Tapping "Don't Allow" on Apple's confirmation lands here too; that's not worth an alert.
+            if (error as NSError).code != 3072 { errorMessage = error.localizedDescription }
+        }
+    }
+
+    private func hide() async {
+        do {
+            try await PhotoLibrary.setHidden(assetID, true)
+            photoGone()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// After a delete or hide: drop it from the shuffle and show the next photo from that day, or close.
+    private func photoGone() {
+        let gone = assetID
+        ShuffleStore.update { $0.remove(id: gone) }
+        WidgetCenter.shared.reloadAllTimelines()
+        let index = sameDay.firstIndex(of: gone)
+        sameDay.removeAll { $0 == gone }
+        if let index, !sameDay.isEmpty {
+            assetID = sameDay[min(index, sameDay.count - 1)]
+        } else {
+            dismiss()
+        }
+    }
+}
+
+/// Thumbnails of the other photos taken the same day. Tap one to show it.
+struct SameDayStrip: View {
+    let ids: [String]
+    @Binding var selected: String
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 3) {
+                    ForEach(ids, id: \.self) { id in
+                        Button {
+                            selected = id
+                        } label: {
+                            AssetThumbnail(assetID: id)
+                                .frame(width: 48, height: 48)
+                                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                .overlay {
+                                    if id == selected {
+                                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                            .stroke(.white, lineWidth: 2)
+                                    }
+                                }
+                                .opacity(id == selected ? 1 : 0.7)
+                        }
+                        .buttonStyle(.plain)
+                        .id(id)
+                    }
+                }
+                .padding(.horizontal, 8)
+            }
+            .frame(height: 60)
+            .onAppear { proxy.scrollTo(selected, anchor: .center) }
+            .onChange(of: selected) { _, id in
+                withAnimation { proxy.scrollTo(id, anchor: .center) }
+            }
+        }
     }
 }
 

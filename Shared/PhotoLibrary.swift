@@ -120,6 +120,37 @@ enum PhotoLibrary {
         }
     }
 
+    /// Really deletes a photo. iOS shows its own confirmation; the photo goes to Recently Deleted.
+    static func delete(_ assetID: String) async throws {
+        guard let asset = asset(assetID) else { throw PhotoLibraryError.photoMissing }
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetChangeRequest.deleteAssets([asset] as NSArray)
+        }
+    }
+
+    static func setHidden(_ assetID: String, _ hidden: Bool) async throws {
+        guard let asset = asset(assetID) else { throw PhotoLibraryError.photoMissing }
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetChangeRequest(for: asset).isHidden = hidden
+        }
+    }
+
+    /// The photos taken on the same calendar day, oldest first.
+    static func sameDayPhotoIDs(as asset: PHAsset) -> [String] {
+        guard let date = asset.creationDate else { return [asset.localIdentifier] }
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: date)
+        guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return [asset.localIdentifier] }
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "mediaType == %d AND creationDate >= %@ AND creationDate < %@",
+                                        PHAssetMediaType.image.rawValue, start as NSDate, end as NSDate)
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
+        var ids: [String] = []
+        PHAsset.fetchAssets(with: options).enumerateObjects { item, _, _ in ids.append(item.localIdentifier) }
+        if !ids.contains(asset.localIdentifier) { ids.append(asset.localIdentifier) }
+        return ids
+    }
+
     static func setFavourite(_ assetID: String, _ value: Bool) async throws {
         guard let asset = asset(assetID) else { throw PhotoLibraryError.photoMissing }
         try await PHPhotoLibrary.shared().performChanges {
