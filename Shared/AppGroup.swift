@@ -52,6 +52,8 @@ enum DeepLink {
     static func delete(_ id: String) -> URL { make(host: "delete", id: id) }
     /// Opens Photo Shuffle, which then switches to Apple's Photos app.
     static let openPhotos = URL(string: "\(AppGroup.urlScheme)://photos")!
+    /// Opens the Screenshot Sweep game.
+    static let sweep = URL(string: "\(AppGroup.urlScheme)://sweep")!
 
     private static func make(host: String, id: String) -> URL {
         var c = URLComponents()

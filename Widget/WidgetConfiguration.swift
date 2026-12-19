@@ -4,7 +4,7 @@ import WidgetKit
 
 /// Built-in things a button can do.
 enum WidgetAction: String, CaseIterable {
-    case next, back, delete, favourite, undo, share, openPhotos, openApp, empty
+    case next, back, delete, favourite, undo, share, openPhotos, openApp, sweep, empty
 
     var title: String {
         switch self {
@@ -15,6 +15,7 @@ enum WidgetAction: String, CaseIterable {
         case .undo: return "Undo"
         case .share: return "Share"
         case .openPhotos: return "Open the Photos app"
+        case .sweep: return "Screenshot Sweep game"
         case .openApp: return "Open Photo Shuffle"
         case .empty: return "Nothing"
         }

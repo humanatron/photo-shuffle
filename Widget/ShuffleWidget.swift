@@ -432,6 +432,8 @@ struct ActionButton: View {
             Link(destination: DeepLink.share(id)) { face("Share", "square.and.arrow.up") }
         case .openPhotos:
             Link(destination: DeepLink.openPhotos) { face("Photos", "photo.on.rectangle") }
+        case .sweep:
+            Link(destination: DeepLink.sweep) { face("Sweep", "timer", tint: .orange) }
         case .openApp:
             Link(destination: DeepLink.photo(id)) { face("App", "arrow.up.forward.app") }
         case .empty:

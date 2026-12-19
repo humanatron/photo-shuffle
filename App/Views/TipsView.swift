@@ -33,7 +33,7 @@ struct TipsView: View {
                     Text("Tips")
                 }
                 Section {
-                    Text("In the full photo, tap “…” then Screenshot Sweep: a 60-second run through your screenshots. Swipe left to delete, right to keep, and decide fast for a combo. Nothing is deleted until the end, when Apple asks once. Your totals are in Settings > Stats.")
+                    Text("Tap the timer button at the top of the full photo (or add a Sweep button to the widget) for Screenshot Sweep: a 60-second run through your screenshots. Swipe left to delete, right to keep, and decide fast for a combo. Nothing is deleted until the end, when Apple asks once. Your totals are in Settings > Stats.")
                 } header: {
                     Text("Screenshot Sweep")
                 }

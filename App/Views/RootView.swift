@@ -75,6 +75,9 @@ struct MainPhotoScreen: View {
                 break
             }
         }
+        .fullScreenCover(isPresented: Binding(get: { model.showSweep }, set: { model.showSweep = $0 })) {
+            ScreenshotSweepView()
+        }
         .sheet(isPresented: $showSettings, onDismiss: {
             // After changing the range or reshuffling, show the widget's current photo.
             model.openedPhoto = nil

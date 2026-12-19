@@ -76,6 +76,14 @@ struct PhotoDetailView: View {
                     .accessibilityLabel("Photo details")
                     .disabled(info == nil)
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showSweep = true
+                    } label: {
+                        circleIcon("timer")
+                    }
+                    .accessibilityLabel("Screenshot Sweep")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Open the Photos app", systemImage: "photo.on.rectangle") {
@@ -83,10 +91,6 @@ struct PhotoDetailView: View {
                         }
                         Button("Hide photo", systemImage: "eye.slash") {
                             Task { await hide() }
-                        }
-                        Divider()
-                        Button("Screenshot Sweep", systemImage: "timer") {
-                            showSweep = true
                         }
                     } label: {
                         circleIcon("ellipsis")

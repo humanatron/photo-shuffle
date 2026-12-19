@@ -24,6 +24,7 @@ final class AppModel {
     var lastBuilt: Date?
     var rangeSummary = ""
     var openedPhoto: OpenedPhoto?
+    var showSweep = false
     private(set) var autoAdvance: Bool = AppGroup.defaults.bool(forKey: SharedKeys.autoAdvance)
     var testStatus: String?
 
@@ -75,6 +76,10 @@ final class AppModel {
         guard url.scheme == AppGroup.urlScheme else { return }
         let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?
             .queryItems?.first(where: { $0.name == "id" })?.value
+        if url.host == "sweep" {
+            showSweep = true
+            return
+        }
         if url.host == "photos" {
             if let photos = URL(string: "photos-redirect://") {
                 UIApplication.shared.open(photos)
