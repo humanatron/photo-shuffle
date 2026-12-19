@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "8EEF6C812CEB948F3121E822"
+               BlueprintIdentifier = "DA911215C6E704ECA1D596E8"
                BuildableName = "PhotoShuffle.app"
                BlueprintName = "PhotoShuffle"
                ReferencedContainer = "container:PhotoShuffle.xcodeproj">
@@ -28,7 +28,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "C5ADC96C6A4223BD70408A50"
+               BlueprintIdentifier = "3E5245B953613F0B99CC483F"
                BuildableName = "PhotoShuffleWidget.appex"
                BlueprintName = "PhotoShuffleWidget"
                ReferencedContainer = "container:PhotoShuffle.xcodeproj">
@@ -44,7 +44,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8EEF6C812CEB948F3121E822"
+            BlueprintIdentifier = "DA911215C6E704ECA1D596E8"
             BuildableName = "PhotoShuffle.app"
             BlueprintName = "PhotoShuffle"
             ReferencedContainer = "container:PhotoShuffle.xcodeproj">
@@ -67,7 +67,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8EEF6C812CEB948F3121E822"
+            BlueprintIdentifier = "DA911215C6E704ECA1D596E8"
             BuildableName = "PhotoShuffle.app"
             BlueprintName = "PhotoShuffle"
             ReferencedContainer = "container:PhotoShuffle.xcodeproj">
@@ -84,7 +84,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8EEF6C812CEB948F3121E822"
+            BlueprintIdentifier = "DA911215C6E704ECA1D596E8"
             BuildableName = "PhotoShuffle.app"
             BlueprintName = "PhotoShuffle"
             ReferencedContainer = "container:PhotoShuffle.xcodeproj">

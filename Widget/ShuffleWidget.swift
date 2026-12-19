@@ -48,7 +48,10 @@ struct ShuffleProvider: AppIntentTimelineProvider {
         var entry = ShuffleEntry(date: Date())
         entry.fillPhoto = config.fillPhoto
         entry.tapOpensApp = config.tapOpensApp
-        let chosenPairs = Array(zip(config.slots, config.colors).filter { $0.0.action != .empty }.prefix(family.slotCount))
+        // "Show buttons" off: just the photo and the arrows.
+        let chosenPairs = config.showButtons
+            ? Array(zip(config.slots, config.colors).filter { $0.0.action != .empty }.prefix(family.slotCount))
+            : []
         let chosen = chosenPairs.map(\.0)
         entry.colors = chosenPairs.map(\.1)
         entry.slots = chosen.map { slot in
@@ -159,8 +162,8 @@ struct ShuffleWidgetView: View {
             } else {
                 switch family {
                 case .systemSmall: small
-                case .systemMedium: if entry.fillPhoto { fullMedium } else { medium }
-                default: if entry.fillPhoto { fullLarge } else { large }
+                case .systemMedium: if entry.fillPhoto || entry.slots.isEmpty { fullMedium } else { medium }
+                default: if entry.fillPhoto || entry.slots.isEmpty { fullLarge } else { large }
                 }
             }
         }
@@ -219,8 +222,10 @@ struct ShuffleWidgetView: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 6) {
                     NavButton(direction: .next, entry: entry)
-                    ButtonGrid(slots: entry.slots, entry: entry, columns: 2, style: .overlay)
-                        .frame(width: 136, height: 98)
+                    if !entry.slots.isEmpty {
+                        ButtonGrid(slots: entry.slots, entry: entry, columns: 2, style: .overlay)
+                            .frame(width: 136, height: 98)
+                    }
                 }
             }
             .padding(10)
@@ -239,8 +244,10 @@ struct ShuffleWidgetView: View {
                     Spacer()
                     NavButton(direction: .next, entry: entry)
                 }
-                ButtonGrid(slots: entry.slots, entry: entry, columns: 3, style: .overlay)
-                    .frame(height: 92)
+                if !entry.slots.isEmpty {
+                    ButtonGrid(slots: entry.slots, entry: entry, columns: 3, style: .overlay)
+                        .frame(height: 92)
+                }
             }
             .padding(10)
         }

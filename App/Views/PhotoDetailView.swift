@@ -95,9 +95,15 @@ struct PhotoDetailView: View {
                     Button {
                         showSweep = true
                     } label: {
-                        circleIcon("timer")
+                        Label("Sweep", systemImage: "sparkles")
+                            .labelStyle(.titleAndIcon)
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 10)
+                            .frame(height: 32)
+                            .background(.orange.opacity(0.85), in: Capsule())
                     }
-                    .accessibilityLabel("Screenshot Sweep")
+                    .accessibilityLabel("Screenshot Sweep game")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {

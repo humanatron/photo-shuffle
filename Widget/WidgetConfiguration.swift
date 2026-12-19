@@ -108,6 +108,7 @@ struct ShuffleWidgetConfiguration: WidgetConfigurationIntent {
     @Parameter(title: "Button 5 colour", default: .plain) var color5: ButtonColor
     @Parameter(title: "Button 6") var slot6: SlotEntity?
     @Parameter(title: "Button 6 colour", default: .plain) var color6: ButtonColor
+    @Parameter(title: "Show buttons", default: true) var showButtons: Bool
     @Parameter(title: "Photo fills the widget", default: true) var fillPhoto: Bool
     @Parameter(title: "Tap photo to open it in the app", default: true) var tapOpensApp: Bool
 

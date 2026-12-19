@@ -26,6 +26,7 @@ struct TipsView: View {
                     Row(symbol: "arrow.up.forward.app", text: "App opens this photo in Photo Shuffle. The gear there has settings and these tips.")
                 }
                 Section {
+                    Text("Want just the photo? Edit Widget and turn off “Show buttons”: you keep the arrows, and tapping the photo opens it.")
                     Text("Use the arrows in the bottom corners for the next or previous photo. To make a photo tap go to the next photo instead, Edit Widget and turn off “Tap photo to open it in the app”.")
                     Text("Each button's icon and label can have its own colour, to tell albums apart: Edit Widget, then “Button colour”.")
                     Text("To clear out photos: tap the “To delete” button on photos you don't want (the app offers to make this album when you first open it). Later, open that album in Photos, select all and delete. You can swap in any album of your own.")
@@ -33,7 +34,7 @@ struct TipsView: View {
                     Text("Tips")
                 }
                 Section {
-                    Text("Tap the timer button at the top of the full photo (or add a Sweep button to the widget) for Screenshot Sweep: a 60-second run through your screenshots. Swipe left to delete, right to keep, and decide fast for a combo. Nothing is deleted until the end, when Apple asks once. Your totals are in Settings > Stats.")
+                    Text("Tap the orange Sweep button at the top of the photo screen (or add a Sweep button to the widget) to play Screenshot Sweep: a 60-second run through your screenshots. Swipe left to delete, right to keep, and decide fast for a combo. Nothing is deleted until the end, when Apple asks once. Your totals are in Settings > Stats.")
                 } header: {
                     Text("Screenshot Sweep")
                 }
