@@ -7,6 +7,12 @@ issuer = os.environ["ASC_ISSUER_ID"].strip()
 key = open(sys.argv[1]).read()
 prefix = os.environ.get("BUNDLE_ID_PREFIX", "").strip()
 
+import hashlib
+from cryptography.hazmat.primitives import serialization
+pub = serialization.load_pem_private_key(key.encode(), password=None).public_key()
+der = pub.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+print("Public key fingerprint (safe to share):", hashlib.sha256(der).hexdigest()[:12])
+print(f"Key ID ends with ...{key_id[-3:]}")
 print(f"Key ID length {len(key_id)}, issuer length {len(issuer)}, prefix '{prefix}'")
 token = jwt.encode(
     {"iss": issuer, "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
