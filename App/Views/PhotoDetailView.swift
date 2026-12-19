@@ -9,7 +9,7 @@ struct PhotoDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var image: UIImage?
     @State private var shareItems: [Any] = []
-    @State private var showShare = false
+    @State private var isPreparingShare = false
     @State private var isFavourite = false
     @State private var markedForDeletion = false
     @State private var missing = false
@@ -41,7 +41,11 @@ struct PhotoDetailView: View {
                     Button {
                         Task { await share() }
                     } label: {
-                        Image(systemName: "square.and.arrow.up")
+                        if isPreparingShare {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "square.and.arrow.up")
+                        }
                     }
                     Spacer()
                     Button(role: .destructive) {
@@ -53,10 +57,6 @@ struct PhotoDetailView: View {
                 }
             }
             .toolbarBackground(.visible, for: .bottomBar)
-            .sheet(isPresented: $showShare) {
-                ActivityView(items: shareItems)
-                    .presentationDetents([.medium, .large])
-            }
             .task { await load() }
         }
     }
@@ -79,6 +79,9 @@ struct PhotoDetailView: View {
     }
 
     private func share() async {
+        guard !isPreparingShare else { return }
+        isPreparingShare = true
+        defer { isPreparingShare = false }
         if shareItems.isEmpty {
             if let url = await AssetImageLoader.shareableFile(for: assetID) {
                 shareItems = [url]
@@ -86,7 +89,7 @@ struct PhotoDetailView: View {
                 shareItems = [image]
             }
         }
-        if !shareItems.isEmpty { showShare = true }
+        if !shareItems.isEmpty { SharePresenter.present(shareItems) }
     }
 
     private func toggleFavourite() async {
