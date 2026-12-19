@@ -64,8 +64,8 @@ struct PhotoDetailView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button("Copy date & open Photos", systemImage: "magnifyingglass") {
-                            info?.copySearchAndOpenPhotos()
+                        Button("Find in Photos", systemImage: "photo.on.rectangle") {
+                            Task { await PhotoFinder.open(assetID) }
                         }
                         Button("Hide photo", systemImage: "eye.slash") {
                             Task { await hide() }
@@ -90,6 +90,13 @@ struct PhotoDetailView: View {
                         Image(systemName: isFavourite ? "heart.fill" : "heart")
                     }
                     .accessibilityLabel("Favourite")
+                    Spacer()
+                    Button {
+                        Task { await PhotoFinder.open(assetID) }
+                    } label: {
+                        Image(systemName: "photo.on.rectangle")
+                    }
+                    .accessibilityLabel("Find in Photos")
                     Spacer()
                     Button {
                         showEditor = true
@@ -121,7 +128,7 @@ struct PhotoDetailView: View {
             .toolbarBackground(.visible, for: .bottomBar)
             .sheet(isPresented: $showInfo) {
                 if let info {
-                    PhotoInfoSheet(info: info)
+                    PhotoInfoSheet(info: info, assetID: assetID)
                         .presentationDetents([.medium, .large])
                 }
             }
@@ -275,6 +282,7 @@ struct SameDayStrip: View {
 /// The "i" panel: what the app can read about the photo. Tap any row to copy it.
 struct PhotoInfoSheet: View {
     let info: PhotoInfo
+    let assetID: String
     @State private var copiedText: String?
 
     var body: some View {
@@ -282,12 +290,12 @@ struct PhotoInfoSheet: View {
             List {
                 Section {
                     Button {
-                        info.copySearchAndOpenPhotos()
+                        Task { await PhotoFinder.open(assetID) }
                     } label: {
-                        Label("Copy “\(info.searchText)” & open Photos", systemImage: "magnifyingglass")
+                        Label("Find in Photos", systemImage: "photo.on.rectangle")
                     }
                 } footer: {
-                    Text("Apple doesn't let apps type into the Photos search for you. In Photos, tap Search, tap the search bar and choose Paste.")
+                    Text("Puts this photo in the “\(PhotoFinder.albumTitle)” album and opens Photos. Open that album, tap the photo, then tap “…” and Show in All Photos to see where it sits in your library.")
                 }
                 Section {
                     if let filename = info.filename { row("File name", filename) }

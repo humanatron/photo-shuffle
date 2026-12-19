@@ -190,12 +190,16 @@ enum PhotoLibrary {
     }
 
     /// Regular albums the user made, for the album pickers.
+    /// The album Find in Photos uses; kept out of album lists.
+    static let finderTitle = "Opened from Shuffle"
+
     static func userAlbums() -> [AlbumInfo] {
         let result = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: nil)
         var albums: [AlbumInfo] = []
         result.enumerateObjects { collection, _, _ in
             albums.append(AlbumInfo(id: collection.localIdentifier, title: collection.localizedTitle ?? "Untitled"))
         }
+        albums.removeAll { $0.title == finderTitle }
         return albums.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
     }
 

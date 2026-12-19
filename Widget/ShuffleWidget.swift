@@ -431,7 +431,7 @@ struct ActionButton: View {
             // A widget can't show the share sheet, so Share opens the app with the photo ready.
             Link(destination: DeepLink.share(id)) { face("Share", "square.and.arrow.up") }
         case .openPhotos:
-            Link(destination: DeepLink.openPhotos) { face("Photos", "photo.on.rectangle") }
+            Link(destination: DeepLink.findInPhotos(id)) { face("Photos", "photo.on.rectangle") }
         case .openApp:
             Link(destination: DeepLink.photo(id)) { face("App", "arrow.up.forward.app") }
         case .empty:

@@ -36,6 +36,7 @@ enum SharedKeys {
     static let lastErrorDate = "lastErrorDate"
     static let autoAdvance = "autoAdvance"
     static let shuffleRange = "shuffleRange"
+    static let finderAlbumID = "finderAlbumID"
 }
 
 enum WidgetKinds {
@@ -47,8 +48,8 @@ enum WidgetKinds {
 enum DeepLink {
     static func photo(_ id: String) -> URL { make(host: "photo", id: id) }
     static func share(_ id: String) -> URL { make(host: "share", id: id) }
-    /// Opens Photo Shuffle, which then switches to Apple's Photos app.
-    static let openPhotos = URL(string: "\(AppGroup.urlScheme)://photos")!
+    /// Opens Photo Shuffle, which puts the photo in the "Opened from Shuffle" album and switches to Photos.
+    static func findInPhotos(_ id: String) -> URL { make(host: "photos", id: id) }
 
     private static func make(host: String, id: String) -> URL {
         var c = URLComponents()
