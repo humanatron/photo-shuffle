@@ -167,7 +167,7 @@ struct PhotoDetailView: View {
         missing = false
         shareItems = []
         info = nil
-        dateTaken = asset.creationDate?.formatted(date: .long, time: .omitted)
+        dateTaken = asset.creationDate?.formatted(date: .abbreviated, time: .omitted)
         isFavourite = PhotoLibrary.isFavourite(assetID)
         if sameDay.isEmpty || !sameDay.contains(assetID) {
             sameDay = PhotoLibrary.sameDayPhotoIDs(as: asset)
