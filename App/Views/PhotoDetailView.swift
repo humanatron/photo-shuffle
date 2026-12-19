@@ -26,6 +26,8 @@ struct PhotoDetailView: View {
     @State private var didAutoShare = false
     @State private var didAutoDelete = false
     @State private var showSweep = false
+    @State private var showReview = false
+    @State private var toDeleteCount = 0
     @State private var showAlbums = false
 
     init(assetID: String, startSharing: Bool, startDeleting: Bool = false, isMain: Bool = false, onSettings: (() -> Void)? = nil) {
@@ -53,6 +55,19 @@ struct PhotoDetailView: View {
                         }
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
+                }
+                if toDeleteCount > 0 {
+                    Button {
+                        showReview = true
+                    } label: {
+                        Label("\(toDeleteCount) in To delete · Review & empty", systemImage: "trash")
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(.red.opacity(0.85), in: Capsule())
+                            .foregroundStyle(.white)
+                    }
+                    .padding(.vertical, 6)
                 }
                 if sameDay.count > 1 {
                     SameDayStrip(ids: sameDay, selected: $assetID)
@@ -88,6 +103,9 @@ struct PhotoDetailView: View {
                     Menu {
                         Button("Open the Photos app", systemImage: "photo.on.rectangle") {
                             if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
+                        }
+                        Button("Delete now", systemImage: "trash.fill", role: .destructive) {
+                            Task { await delete() }
                         }
                         Button("Hide photo", systemImage: "eye.slash") {
                             Task { await hide() }
@@ -151,11 +169,11 @@ struct PhotoDetailView: View {
                     .accessibilityLabel("Share")
                     Spacer()
                     Button(role: .destructive) {
-                        Task { await delete() }
+                        Task { await markForDeletion() }
                     } label: {
                         Image(systemName: "trash")
                     }
-                    .accessibilityLabel("Delete")
+                    .accessibilityLabel("Add to To delete")
                 }
             }
             .toolbarBackground(.visible, for: .bottomBar)
@@ -168,6 +186,9 @@ struct PhotoDetailView: View {
             .sheet(isPresented: $showAlbums) {
                 AlbumPickerView(assetID: assetID) { showAlbums = false }
                     .presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showReview, onDismiss: refreshToDeleteCount) {
+                ToDeleteReviewView()
             }
             .fullScreenCover(isPresented: $showSweep) {
                 ScreenshotSweepView()
@@ -201,6 +222,7 @@ struct PhotoDetailView: View {
         info = nil
         dateTaken = asset.creationDate?.formatted(date: .abbreviated, time: .omitted)
         isFavourite = PhotoLibrary.isFavourite(assetID)
+        refreshToDeleteCount()
         if sameDay.isEmpty || !sameDay.contains(assetID) {
             sameDay = PhotoLibrary.sameDayPhotoIDs(as: asset)
         }
@@ -266,6 +288,22 @@ struct PhotoDetailView: View {
             // Tapping "Don't Allow" on Apple's confirmation lands here too; that's not worth an alert.
             if (error as NSError).code != 3072 { errorMessage = error.localizedDescription }
             return false
+        }
+    }
+
+    private func refreshToDeleteCount() {
+        toDeleteCount = PhotoLibrary.existingToDeleteAlbum().map { PhotoLibrary.assetIDs(in: $0).count } ?? 0
+    }
+
+    /// Trash button: adds the photo to "To delete" and moves on. Empty the album later in one go.
+    private func markForDeletion() async {
+        do {
+            let album = try await PhotoLibrary.toDeleteAlbum()
+            try await PhotoLibrary.add(assetID, to: album)
+            refreshToDeleteCount()
+            photoGone()
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

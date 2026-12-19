@@ -4,13 +4,14 @@ import WidgetKit
 
 /// Built-in things a button can do.
 enum WidgetAction: String, CaseIterable {
-    case next, back, delete, favourite, undo, share, openPhotos, openApp, sweep, empty
+    case next, back, delete, deleteNow, favourite, undo, share, openPhotos, openApp, sweep, empty
 
     var title: String {
         switch self {
         case .next: return "Next"
         case .back: return "Back (previous photo)"
-        case .delete: return "Delete (asks to confirm)"
+        case .delete: return "Delete (adds to To delete)"
+        case .deleteNow: return "Delete now (asks to confirm)"
         case .favourite: return "Favourite"
         case .undo: return "Undo"
         case .share: return "Share"
@@ -113,16 +114,11 @@ struct ShuffleWidgetConfiguration: WidgetConfigurationIntent {
     init() {}
 
     /// What a slot does when it hasn't been set.
-    static let defaults: [WidgetAction] = [.favourite, .undo, .share, .openPhotos, .openApp, .back]
+    static let defaults: [WidgetAction] = [.delete, .favourite, .undo, .share, .openPhotos, .openApp]
 
     var colors: [ButtonColor] { [color1, color2, color3, color4, color5, color6] }
 
     var slots: [SlotEntity] {
-        // Unset buttons: the "To delete" album first (if there is one), then the default actions.
-        var fallback = Self.defaults.map(SlotEntity.forAction)
-        if let album = PhotoLibrary.existingToDeleteAlbum() {
-            fallback.insert(.album(id: album.localIdentifier, title: album.localizedTitle ?? PhotoLibrary.toDeleteTitle), at: 0)
-        }
-        return zip([slot1, slot2, slot3, slot4, slot5, slot6], fallback).map { $0 ?? $1 }
+        zip([slot1, slot2, slot3, slot4, slot5, slot6], Self.defaults).map { $0 ?? .forAction($1) }
     }
 }

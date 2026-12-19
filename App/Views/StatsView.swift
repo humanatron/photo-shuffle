@@ -3,6 +3,7 @@ import SwiftUI
 /// Settings > Stats: what you've done with Photo Shuffle.
 struct StatsView: View {
     @State private var showSweep = false
+    @State private var showReview = false
     @State private var screenshots = 0
     @State private var refresh = UUID()
 
@@ -24,6 +25,13 @@ struct StatsView: View {
                 } header: {
                     Text("Screenshot Sweep")
                 }
+                Section {
+                    Button {
+                        showReview = true
+                    } label: {
+                        Label("Review & empty To delete", systemImage: "trash")
+                    }
+                }
                 Section("All time") {
                     LabeledContent("Photos seen in the widget", value: Stats.photosSeen.formatted())
                     LabeledContent("Photos deleted", value: Stats.photosDeleted.formatted())
@@ -34,6 +42,9 @@ struct StatsView: View {
             .navigationTitle("Stats")
             .settingsDoneButton()
             .onAppear { screenshots = PhotoLibrary.screenshotIDs().count }
+            .sheet(isPresented: $showReview, onDismiss: { refresh = UUID() }) {
+                ToDeleteReviewView()
+            }
             .fullScreenCover(isPresented: $showSweep, onDismiss: {
                 screenshots = PhotoLibrary.screenshotIDs().count
                 refresh = UUID()

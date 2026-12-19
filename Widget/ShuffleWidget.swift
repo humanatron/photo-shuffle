@@ -416,8 +416,12 @@ struct ActionButton: View {
                 .buttonStyle(.plain)
                 .opacity(entry.canGoBack ? 1 : 0.4)
         case .delete:
+            // Adds it to "To delete" and shows the next photo; empty the album in the app.
+            Button(intent: MarkForDeletionIntent(assetID: id)) { face("Delete", "trash", tint: .red) }
+                .buttonStyle(.plain)
+        case .deleteNow:
             // A widget can't show Apple's delete confirmation, so this opens the app to ask.
-            Link(destination: DeepLink.delete(id)) { face("Delete", "trash", tint: .red) }
+            Link(destination: DeepLink.delete(id)) { face("Delete now", "trash.fill", tint: .red) }
         case .favourite:
             Button(intent: ToggleFavouriteIntent(assetID: id)) {
                 face("Favourite", entry.isFavourite ? "heart.fill" : "heart", tint: .pink)
