@@ -74,6 +74,10 @@ On the **Variables** tab, tap **New repository variable**: name `BUNDLE_ID_PREFI
 
 Each new build installs over the old one from TestFlight. Builds last 90 days.
 
+## How signing works (for reference)
+
+Each build makes a temporary Apple Distribution certificate and App Store profiles through the API key, signs the app, uploads it, and then revokes the certificate. No Mac or registered devices are needed, and builds already in TestFlight keep working. The widget's App ID is `<prefix>.photoshuffle.widgetext`; the build registers it if it's missing, but you have to tick the App Group on it once by hand, because Apple doesn't allow that through the API.
+
 ## If something goes wrong
 
 Tell Claude in the project thread. It can read the GitHub build logs and fix the code or settings. The most likely problems:
