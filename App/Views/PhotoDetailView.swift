@@ -137,7 +137,7 @@ struct PhotoDetailView: View {
                 shareItems = [image]
             }
         }
-        if !shareItems.isEmpty { SharePresenter.present(shareItems) }
+        if !shareItems.isEmpty { SharePresenter.present(shareItems, assetID: assetID) }
     }
 
     private func toggleFavourite() async {

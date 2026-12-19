@@ -87,6 +87,18 @@ enum PhotoLibrary {
         return PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: options).firstObject
     }
 
+    /// Creates a new album with this name (used by "Add to Album" in the share panel).
+    static func createAlbum(title: String) async throws -> PHAssetCollection {
+        guard hasFullAccess else { throw PhotoLibraryError.noAccess }
+        let placeholderID = Box<String>()
+        try await PHPhotoLibrary.shared().performChanges {
+            let request = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
+            placeholderID.value = request.placeholderForCreatedAssetCollection.localIdentifier
+        }
+        guard let id = placeholderID.value, let created = album(id) else { throw PhotoLibraryError.albumMissing }
+        return created
+    }
+
     static func add(_ assetID: String, to album: PHAssetCollection) async throws {
         guard let asset = asset(assetID) else { throw PhotoLibraryError.photoMissing }
         try await PHPhotoLibrary.shared().performChanges {
