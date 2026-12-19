@@ -23,7 +23,7 @@ At **developer.apple.com/account/resources/identifiers** (Certificates, Identifi
 
 1. Tap **+**, choose **App Groups**, Continue. Description `Photo Shuffle group`, identifier `group.<prefix>.photoshuffle` (for example `group.com.chrisapps.photoshuffle`). Register.
 2. Tap **+**, choose **App IDs** → **App**. Description `Photo Shuffle`, **Explicit** Bundle ID `<prefix>.photoshuffle`. In the capability list tick **App Groups**. Continue, Register.
-3. Tap **+** again, **App IDs** → **App**. Description `Photo Shuffle Widget`, Bundle ID `<prefix>.photoshuffle.Widget` (capital W). Tick **App Groups**. Register.
+3. Tap **+** again, **App IDs** → **App**. Description `Photo Shuffle Widget`, Bundle ID `<prefix>.photoshuffle.widget`. Tick **App Groups**. Register.
 4. Open each of the two App IDs, tap **Configure** (or Edit) next to App Groups, tick the group from step 1, Save.
 
 ## 3. Create the app in App Store Connect
