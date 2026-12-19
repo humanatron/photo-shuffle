@@ -21,7 +21,7 @@ struct TipsView: View {
                     Row(symbol: "rectangle.stack.badge.plus", text: "An album button adds the photo to that album. Tap again to take it out.")
                     Row(symbol: "square.and.arrow.up", text: "Share opens the app with the photo ready to send.")
                     Row(symbol: "arrow.uturn.backward", text: "Undo reverses the last button you tapped.")
-                    Row(symbol: "photo.on.rectangle", text: "Photos puts the photo in the “Opened from Shuffle” album and opens Apple's Photos app.")
+                    Row(symbol: "photo.on.rectangle", text: "Photos opens Apple's Photos app.")
                     Row(symbol: "arrow.up.forward.app", text: "App opens this photo in Photo Shuffle.")
                 }
                 Section {
@@ -32,7 +32,7 @@ struct TipsView: View {
                     Text("Tips")
                 }
                 Section {
-                    Text("iOS doesn't let any app open a specific photo inside Apple's Photos app. The workaround: tap Find in Photos (on the widget's Photos button or the photo screen). The photo is put alone in an album called “Opened from Shuffle” and Photos opens. Go to that album (under Albums), tap the photo, then tap “…” and Show in All Photos to jump to its spot in your library.")
+                    Text("iOS doesn't let any app open a specific photo in Apple's Photos app. To find one: open the photo here, tap “i”, and tap the date to copy it. Then open Photos (the widget's Photos button works), tap Search and paste. The day shows under Collections, not Photos.")
                 } header: {
                     Text("Finding a photo in Apple Photos")
                 }

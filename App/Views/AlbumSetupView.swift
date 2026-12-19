@@ -1,12 +1,11 @@
 import SwiftUI
 import WidgetKit
 
-/// Shown once after photo access: offers to make the two albums the widget works best with.
+/// Shown once after photo access: offers to make a "To delete" album for the widget.
 struct AlbumSetupView: View {
     let onDone: () -> Void
 
     @State private var makeToDelete = true
-    @State private var makeFinder = true
     @State private var isWorking = false
     @State private var errorMessage: String?
     private let hasToDelete = PhotoLibrary.existingToDeleteAlbum() != nil
@@ -26,14 +25,6 @@ struct AlbumSetupView: View {
                         }
                     }
                     .disabled(hasToDelete)
-                    Toggle(isOn: $makeFinder) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("“\(PhotoLibrary.finderTitle)”")
-                            Text("Find in Photos puts the photo here so you can open it in Apple's Photos app. It only ever holds one photo.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
                 } footer: {
                     if let errorMessage {
                         Text(errorMessage).foregroundStyle(.red)
@@ -42,7 +33,7 @@ struct AlbumSetupView: View {
                     }
                 }
             }
-            .navigationTitle("Set up albums")
+            .navigationTitle("Set up a To delete album")
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 10) {
@@ -71,9 +62,6 @@ struct AlbumSetupView: View {
         defer { isWorking = false }
         do {
             if makeToDelete || hasToDelete { _ = try await PhotoLibrary.toDeleteAlbum() }
-            if makeFinder {
-                _ = try await PhotoLibrary.findOrCreateAlbum(title: PhotoLibrary.finderTitle, key: SharedKeys.finderAlbumID)
-            }
             WidgetCenter.shared.reloadAllTimelines()
             onDone()
         } catch {

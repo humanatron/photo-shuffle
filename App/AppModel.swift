@@ -73,9 +73,7 @@ final class AppModel {
         let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?
             .queryItems?.first(where: { $0.name == "id" })?.value
         if url.host == "photos" {
-            if let id {
-                Task { await PhotoFinder.open(id) }
-            } else if let photos = URL(string: "photos-redirect://") {
+            if let photos = URL(string: "photos-redirect://") {
                 UIApplication.shared.open(photos)
             }
             return

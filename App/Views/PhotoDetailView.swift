@@ -64,8 +64,8 @@ struct PhotoDetailView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button("Find in Photos", systemImage: "photo.on.rectangle") {
-                            Task { await PhotoFinder.open(assetID) }
+                        Button("Open the Photos app", systemImage: "photo.on.rectangle") {
+                            if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
                         }
                         Button("Hide photo", systemImage: "eye.slash") {
                             Task { await hide() }
@@ -90,13 +90,6 @@ struct PhotoDetailView: View {
                         Image(systemName: isFavourite ? "heart.fill" : "heart")
                     }
                     .accessibilityLabel("Favourite")
-                    Spacer()
-                    Button {
-                        Task { await PhotoFinder.open(assetID) }
-                    } label: {
-                        Image(systemName: "photo.on.rectangle")
-                    }
-                    .accessibilityLabel("Find in Photos")
                     Spacer()
                     Button {
                         showEditor = true
@@ -128,7 +121,7 @@ struct PhotoDetailView: View {
             .toolbarBackground(.visible, for: .bottomBar)
             .sheet(isPresented: $showInfo) {
                 if let info {
-                    PhotoInfoSheet(info: info, assetID: assetID)
+                    PhotoInfoSheet(info: info)
                         .presentationDetents([.medium, .large])
                 }
             }
@@ -282,20 +275,22 @@ struct SameDayStrip: View {
 /// The "i" panel: what the app can read about the photo. Tap any row to copy it.
 struct PhotoInfoSheet: View {
     let info: PhotoInfo
-    let assetID: String
     @State private var copiedText: String?
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
+                    Text("Apple doesn't let apps open a photo in the Photos app. To find it there: tap the date below to copy it, open Photos, tap Search and paste. The day shows under Collections, not Photos.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     Button {
-                        Task { await PhotoFinder.open(assetID) }
+                        if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
                     } label: {
-                        Label("Find in Photos", systemImage: "photo.on.rectangle")
+                        Label("Open the Photos app", systemImage: "photo.on.rectangle")
                     }
-                } footer: {
-                    Text("Puts this photo in the “\(PhotoFinder.albumTitle)” album and opens Photos. Open that album, tap the photo, then tap “…” and Show in All Photos to see where it sits in your library.")
+                } header: {
+                    Text("Find it in Photos")
                 }
                 Section {
                     if let filename = info.filename { row("File name", filename) }

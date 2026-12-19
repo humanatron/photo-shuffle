@@ -14,7 +14,7 @@ enum WidgetAction: String, CaseIterable {
         case .favourite: return "Favourite"
         case .undo: return "Undo"
         case .share: return "Share"
-        case .openPhotos: return "Find in Photos"
+        case .openPhotos: return "Open the Photos app"
         case .openApp: return "Open Photo Shuffle"
         case .empty: return "Nothing"
         }
