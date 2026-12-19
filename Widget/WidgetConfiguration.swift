@@ -10,7 +10,7 @@ enum WidgetAction: String, CaseIterable {
         switch self {
         case .next: return "Next"
         case .back: return "Back (previous photo)"
-        case .delete: return "Delete (to the To delete album)"
+        case .delete: return "Delete (asks to confirm)"
         case .favourite: return "Favourite"
         case .undo: return "Undo"
         case .share: return "Share"
@@ -81,7 +81,7 @@ struct SlotQuery: EntityQuery {
     }
 
     func suggestedEntities() async throws -> [SlotEntity] {
-        let actions = WidgetAction.allCases.filter { $0 != .delete }.map(SlotEntity.forAction)
+        let actions = WidgetAction.allCases.map(SlotEntity.forAction)
         let albums = PhotoLibrary.userAlbums()
             .map { SlotEntity.album(id: $0.id, title: $0.title) }
         return actions + albums

@@ -5,6 +5,7 @@ import WidgetKit
 /// Opened from the widget: the photo full size, with the things you'd otherwise go to Photos for.
 struct PhotoDetailView: View {
     let startSharing: Bool
+    var startDeleting = false
     /// The app's main page (vs. opened on top of something): X leaves the app, and there's a gear.
     var isMain = false
     var onSettings: (() -> Void)? = nil
@@ -23,9 +24,11 @@ struct PhotoDetailView: View {
     @State private var sameDay: [String] = []
     @State private var errorMessage: String?
     @State private var didAutoShare = false
+    @State private var didAutoDelete = false
 
-    init(assetID: String, startSharing: Bool, isMain: Bool = false, onSettings: (() -> Void)? = nil) {
+    init(assetID: String, startSharing: Bool, startDeleting: Bool = false, isMain: Bool = false, onSettings: (() -> Void)? = nil) {
         self.startSharing = startSharing
+        self.startDeleting = startDeleting
         self.isMain = isMain
         self.onSettings = onSettings
         _assetID = State(initialValue: assetID)
@@ -34,16 +37,20 @@ struct PhotoDetailView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                ZStack {
-                    Color.black
-                    if let image {
-                        Image(uiImage: image).resizable().scaledToFit()
-                    } else if missing {
+                if missing {
+                    ZStack {
+                        Color.black
                         ContentUnavailableView("Photo not found", systemImage: "photo")
                             .foregroundStyle(.white)
-                    } else {
-                        ProgressView().tint(.white)
                     }
+                } else {
+                    // Swipe left and right through the photos from the same day; pinch to zoom.
+                    TabView(selection: $assetID) {
+                        ForEach(sameDay.isEmpty ? [assetID] : sameDay, id: \.self) { id in
+                            PhotoPage(assetID: id).tag(id)
+                        }
+                    }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
                 }
                 if sameDay.count > 1 {
                     SameDayStrip(ids: sameDay, selected: $assetID)
@@ -186,6 +193,12 @@ struct PhotoDetailView: View {
             try? await Task.sleep(for: .milliseconds(700))
             await share()
         }
+        if startDeleting && !didAutoDelete {
+            didAutoDelete = true
+            // From the widget's Delete button: ask right away, then go back to the Home Screen.
+            try? await Task.sleep(for: .milliseconds(400))
+            if await delete() { AppSuspender.goHome() }
+        }
     }
 
     private func share() async {
@@ -214,13 +227,16 @@ struct PhotoDetailView: View {
     }
 
     /// Really deletes the photo. iOS asks to confirm, and it stays in Recently Deleted for 30 days.
-    private func delete() async {
+    @discardableResult
+    private func delete() async -> Bool {
         do {
             try await PhotoLibrary.delete(assetID)
             photoGone()
+            return true
         } catch {
             // Tapping "Don't Allow" on Apple's confirmation lands here too; that's not worth an alert.
             if (error as NSError).code != 3072 { errorMessage = error.localizedDescription }
+            return false
         }
     }
 

@@ -33,7 +33,7 @@ struct MainPhotoScreen: View {
     var body: some View {
         Group {
             if let target {
-                PhotoDetailView(assetID: target.assetID, startSharing: target.share,
+                PhotoDetailView(assetID: target.assetID, startSharing: target.share, startDeleting: target.delete,
                                 isMain: true, onSettings: { showSettings = true })
                     .id(model.openedPhoto?.id ?? target.assetID)
             } else {

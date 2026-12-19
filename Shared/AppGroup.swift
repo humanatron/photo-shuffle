@@ -48,6 +48,8 @@ enum WidgetKinds {
 enum DeepLink {
     static func photo(_ id: String) -> URL { make(host: "photo", id: id) }
     static func share(_ id: String) -> URL { make(host: "share", id: id) }
+    /// Opens the app, which asks Apple's delete confirmation for this photo (a widget can't show it).
+    static func delete(_ id: String) -> URL { make(host: "delete", id: id) }
     /// Opens Photo Shuffle, which then switches to Apple's Photos app.
     static let openPhotos = URL(string: "\(AppGroup.urlScheme)://photos")!
 

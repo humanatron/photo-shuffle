@@ -16,7 +16,8 @@ struct TipsView: View {
                     Step(n: 3, text: "Each widget has its own buttons, so you can stack two with different albums.")
                 }
                 Section("What the buttons do") {
-                    Row(symbol: "hand.tap", text: "Tap the photo to open it full size in Photo Shuffle. There you can favourite, crop and rotate, share, delete or hide it, and flip through other photos from that day.")
+                    Row(symbol: "trash", text: "Delete opens the app for a moment so Apple can ask you to confirm, then takes you back. Deleted photos stay in Recently Deleted for 30 days.")
+                    Row(symbol: "hand.tap", text: "Tap the photo to open it full size in Photo Shuffle. Pinch to zoom and swipe for other photos from that day. You can also favourite, crop and rotate, share, delete or hide it.")
                     Row(symbol: "heart", text: "Favourite toggles the heart in Photos.")
                     Row(symbol: "rectangle.stack.badge.plus", text: "An album button adds the photo to that album. Tap again to take it out.")
                     Row(symbol: "square.and.arrow.up", text: "Share opens the app with the photo ready to send.")

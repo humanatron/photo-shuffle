@@ -416,8 +416,8 @@ struct ActionButton: View {
                 .buttonStyle(.plain)
                 .opacity(entry.canGoBack ? 1 : 0.4)
         case .delete:
-            Button(intent: MarkForDeletionIntent(assetID: id)) { face("Delete", "trash", tint: .red) }
-                .buttonStyle(.plain)
+            // A widget can't show Apple's delete confirmation, so this opens the app to ask.
+            Link(destination: DeepLink.delete(id)) { face("Delete", "trash", tint: .red) }
         case .favourite:
             Button(intent: ToggleFavouriteIntent(assetID: id)) {
                 face("Favourite", entry.isFavourite ? "heart.fill" : "heart", tint: .pink)
