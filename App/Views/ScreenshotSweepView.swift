@@ -28,6 +28,8 @@ struct ScreenshotSweepView: View {
     @State private var newBest = false
     @State private var cancelled = false
     @State private var haptic = 0
+    /// The card whose picture has shown up. The clock only runs while you can see the screenshot.
+    @State private var readyID: String?
 
     private var binned: [String] { decisions.filter(\.deleted).map(\.id) }
     private var current: String? { ids.indices.contains(index) ? ids[index] : nil }
@@ -124,7 +126,7 @@ struct ScreenshotSweepView: View {
                     SweepCard(assetID: next).scaleEffect(0.94).opacity(0.5)
                 }
                 if let current {
-                    SweepCard(assetID: current)
+                    SweepCard(assetID: current) { readyID = $0 }
                         .overlay(alignment: .topLeading) { stamp("DELETE", .red, visible: drag.width < -40) }
                         .overlay(alignment: .topTrailing) { stamp("KEEP", .green, visible: drag.width > 40) }
                         .offset(x: drag.width, y: drag.height * 0.2)
@@ -167,10 +169,12 @@ struct ScreenshotSweepView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(.vertical)
+        .onChange(of: index, initial: true) { _, newIndex in SweepImages.prefetch(ids, from: newIndex) }
         .task {
             while phase == .playing && timeLeft > 0 {
                 try? await Task.sleep(for: .seconds(1))
-                if phase == .playing { timeLeft -= 1 }
+                // Don't count time spent waiting for a screenshot to download from iCloud.
+                if phase == .playing && readyID == current { timeLeft -= 1 }
             }
             if phase == .playing { finishRound() }
         }
@@ -256,6 +260,7 @@ struct ScreenshotSweepView: View {
 
     private func start() {
         ids = PhotoLibrary.screenshotIDs()
+        readyID = nil
         index = 0
         decisions = []
         score = 0
@@ -329,9 +334,36 @@ struct ScreenshotSweepView: View {
     }
 }
 
+/// Loads game pictures quickly: a fast preview first, then the sharp version,
+/// and fetches the next few ahead of time.
+enum SweepImages {
+    static let manager = PHCachingImageManager()
+    static let size = CGSize(width: 900, height: 1800)
+
+    static var options: PHImageRequestOptions {
+        let options = PHImageRequestOptions()
+        options.deliveryMode = .opportunistic
+        options.resizeMode = .fast
+        options.isNetworkAccessAllowed = true
+        return options
+    }
+
+    private static var cachedIDs: [String] = []
+
+    static func prefetch(_ ids: [String], from index: Int) {
+        let upcoming = Array(ids.dropFirst(index).prefix(10))
+        let assets = PHAsset.fetchAssets(withLocalIdentifiers: upcoming, options: nil)
+        var list: [PHAsset] = []
+        assets.enumerateObjects { asset, _, _ in list.append(asset) }
+        manager.startCachingImages(for: list, targetSize: size, contentMode: .aspectFit, options: options)
+        cachedIDs = upcoming
+    }
+}
+
 /// One screenshot in the game.
 private struct SweepCard: View {
     let assetID: String
+    var onReady: ((String) -> Void)? = nil
     @State private var image: UIImage?
 
     var body: some View {
@@ -348,8 +380,22 @@ private struct SweepCard: View {
                 ProgressView().tint(.white)
             }
         }
-        .task(id: assetID) {
-            image = await AssetImageLoader.image(for: assetID, targetSize: CGSize(width: 900, height: 1800))
+        .onAppear(perform: load)
+        .onChange(of: assetID) { _, _ in load() }
+    }
+
+    private func load() {
+        image = nil
+        guard let asset = PhotoLibrary.asset(assetID) else { return }
+        let id = assetID
+        SweepImages.manager.requestImage(for: asset, targetSize: SweepImages.size, contentMode: .aspectFit,
+                                         options: SweepImages.options) { picture, _ in
+            guard let picture else { return }
+            DispatchQueue.main.async {
+                guard id == assetID else { return }
+                image = picture
+                onReady?(id)
+            }
         }
     }
 }
