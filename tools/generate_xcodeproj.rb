@@ -8,7 +8,8 @@ project = Xcodeproj::Project.new(path)
 # Project-wide settings: change BUNDLE_ID_PREFIX once and everything follows.
 project.build_configurations.each do |c|
   c.build_settings['BUNDLE_ID_PREFIX'] = 'com.example'
-  c.build_settings['APP_GROUP_ID'] = 'group.$(BUNDLE_ID_PREFIX).photoshuffle'
+  # Must match the App Group registered at developer.apple.com exactly (it was saved with a capital C).
+  c.build_settings['APP_GROUP_ID'] = 'group.Com.humanatron.photoshuffle'
   c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
   c.build_settings['SWIFT_VERSION'] = '5.0'
   c.build_settings['CLANG_ENABLE_MODULES'] = 'YES'

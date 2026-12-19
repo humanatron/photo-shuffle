@@ -136,7 +136,7 @@ def setup():
         export_profiles[BUNDLES[kind]] = name
 
     if missing_groups:
-        group = f"group.{PREFIX}.photoshuffle"
+        group = "group.Com.humanatron.photoshuffle"
         raise SystemExit(
             "\nThe App Group isn't assigned to: " + ", ".join(missing_groups) +
             f"\nIn developer.apple.com > Identifiers, open each one, tap Configure next to App Groups,"
