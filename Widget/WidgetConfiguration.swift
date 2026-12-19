@@ -2,69 +2,99 @@ import AppIntents
 import Photos
 import WidgetKit
 
-/// An album the user can pick in Edit Widget, for the Add to album button.
-struct AlbumEntity: AppEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Album"
-    static let defaultQuery = AlbumQuery()
+/// Built-in things a button can do.
+enum WidgetAction: String, CaseIterable {
+    case next, delete, favourite, undo, share, openPhotos, openApp, empty
 
+    var title: String {
+        switch self {
+        case .next: return "Next"
+        case .delete: return "Delete (to the To delete album)"
+        case .favourite: return "Favourite"
+        case .undo: return "Undo"
+        case .share: return "Share"
+        case .openPhotos: return "Open the Photos app"
+        case .openApp: return "Open Photo Shuffle"
+        case .empty: return "Nothing"
+        }
+    }
+}
+
+/// One choice for a button slot in Edit Widget: a built-in action, or "add to" one of your albums.
+struct SlotEntity: AppEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Button"
+    static let defaultQuery = SlotQuery()
+
+    /// "action:delete" or "album:<album id>"
     var id: String
     var title: String
 
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(title: "\(title)")
     }
+
+    var action: WidgetAction? {
+        id.hasPrefix("action:") ? WidgetAction(rawValue: String(id.dropFirst("action:".count))) : nil
+    }
+
+    var albumID: String? {
+        id.hasPrefix("album:") ? String(id.dropFirst("album:".count)) : nil
+    }
+
+    static func forAction(_ action: WidgetAction) -> SlotEntity {
+        SlotEntity(id: "action:\(action.rawValue)", title: action.title)
+    }
+
+    static func album(id: String, title: String) -> SlotEntity {
+        SlotEntity(id: "album:\(id)", title: "Album: \(title)")
+    }
 }
 
-struct AlbumQuery: EntityQuery {
-    func entities(for identifiers: [AlbumEntity.ID]) async throws -> [AlbumEntity] {
-        let result = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: identifiers, options: nil)
-        var albums: [AlbumEntity] = []
-        result.enumerateObjects { collection, _, _ in
-            albums.append(AlbumEntity(id: collection.localIdentifier, title: collection.localizedTitle ?? "Untitled"))
+struct SlotQuery: EntityQuery {
+    func entities(for identifiers: [SlotEntity.ID]) async throws -> [SlotEntity] {
+        let albumIDs = identifiers.compactMap { $0.hasPrefix("album:") ? String($0.dropFirst(6)) : nil }
+        var titles: [String: String] = [:]
+        if !albumIDs.isEmpty {
+            PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: albumIDs, options: nil)
+                .enumerateObjects { c, _, _ in titles[c.localIdentifier] = c.localizedTitle ?? "Untitled" }
         }
-        return albums
+        return identifiers.compactMap { id -> SlotEntity? in
+            if id.hasPrefix("action:") {
+                return WidgetAction(rawValue: String(id.dropFirst(7))).map(SlotEntity.forAction)
+            }
+            let albumID = String(id.dropFirst(6))
+            return titles[albumID].map { SlotEntity.album(id: albumID, title: $0) }
+        }
     }
 
-    func suggestedEntities() async throws -> [AlbumEntity] {
-        PhotoLibrary.userAlbums()
+    func suggestedEntities() async throws -> [SlotEntity] {
+        let actions = WidgetAction.allCases.map(SlotEntity.forAction)
+        let albums = PhotoLibrary.userAlbums()
             .filter { $0.title != PhotoLibrary.toDeleteTitle }
-            .map { AlbumEntity(id: $0.id, title: $0.title) }
+            .map { SlotEntity.album(id: $0.id, title: $0.title) }
+        return actions + albums
     }
-}
-
-/// What goes in each button slot. Chosen per widget in Edit Widget.
-enum WidgetAction: String, AppEnum {
-    case next, delete, favourite, addToAlbum, share, undo, empty
-
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Button"
-    static let caseDisplayRepresentations: [WidgetAction: DisplayRepresentation] = [
-        .next: "Next",
-        .delete: "Delete (to the To delete album)",
-        .favourite: "Favourite",
-        .addToAlbum: "Add to album",
-        .share: "Share",
-        .undo: "Undo",
-        .empty: "Nothing",
-    ]
 }
 
 /// The settings shown when you long-press the widget and choose Edit Widget.
-/// Small shows buttons 1 and 2, Medium 1 to 4, Large 1 to 6.
+/// Small shows buttons 1 and 2, Medium 1 to 4, Large 1 to 6. Tapping the photo is always Next.
 struct ShuffleWidgetConfiguration: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Photo Shuffle"
-    static let description = IntentDescription("Shuffle through your photos and sort them from the Home Screen.")
+    static let description = IntentDescription("Tap the photo for the next one. Each button can be an action or one of your albums.")
 
-    @Parameter(title: "Album for Add to album")
-    var album: AlbumEntity?
-
-    @Parameter(title: "Button 1", default: .next) var slot1: WidgetAction
-    @Parameter(title: "Button 2", default: .delete) var slot2: WidgetAction
-    @Parameter(title: "Button 3", default: .favourite) var slot3: WidgetAction
-    @Parameter(title: "Button 4", default: .addToAlbum) var slot4: WidgetAction
-    @Parameter(title: "Button 5", default: .share) var slot5: WidgetAction
-    @Parameter(title: "Button 6", default: .undo) var slot6: WidgetAction
+    @Parameter(title: "Button 1") var slot1: SlotEntity?
+    @Parameter(title: "Button 2") var slot2: SlotEntity?
+    @Parameter(title: "Button 3") var slot3: SlotEntity?
+    @Parameter(title: "Button 4") var slot4: SlotEntity?
+    @Parameter(title: "Button 5") var slot5: SlotEntity?
+    @Parameter(title: "Button 6") var slot6: SlotEntity?
 
     init() {}
 
-    var slots: [WidgetAction] { [slot1, slot2, slot3, slot4, slot5, slot6] }
+    /// What a slot does when it hasn't been set.
+    static let defaults: [WidgetAction] = [.delete, .undo, .favourite, .share, .openPhotos, .openApp]
+
+    var slots: [SlotEntity] {
+        zip([slot1, slot2, slot3, slot4, slot5, slot6], Self.defaults).map { $0 ?? .forAction($1) }
+    }
 }

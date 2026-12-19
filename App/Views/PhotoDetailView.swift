@@ -8,7 +8,7 @@ struct PhotoDetailView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var image: UIImage?
-    @State private var shareURL: URL?
+    @State private var shareItems: [Any] = []
     @State private var showShare = false
     @State private var isFavourite = false
     @State private var markedForDeletion = false
@@ -54,10 +54,8 @@ struct PhotoDetailView: View {
             }
             .toolbarBackground(.visible, for: .bottomBar)
             .sheet(isPresented: $showShare) {
-                if let shareURL {
-                    ActivityView(items: [shareURL])
-                        .presentationDetents([.medium, .large])
-                }
+                ActivityView(items: shareItems)
+                    .presentationDetents([.medium, .large])
             }
             .task { await load() }
         }
@@ -73,12 +71,22 @@ struct PhotoDetailView: View {
         let scale = UIScreen.main.scale
         image = await AssetImageLoader.image(for: assetID,
                                              targetSize: CGSize(width: screen.width * scale, height: screen.height * scale))
-        if startSharing { await share() }
+        if startSharing {
+            // Give the photo screen time to finish sliding up; iOS drops a sheet opened mid-animation.
+            try? await Task.sleep(for: .milliseconds(700))
+            await share()
+        }
     }
 
     private func share() async {
-        if shareURL == nil { shareURL = await AssetImageLoader.shareableFile(for: assetID) }
-        if shareURL != nil { showShare = true }
+        if shareItems.isEmpty {
+            if let url = await AssetImageLoader.shareableFile(for: assetID) {
+                shareItems = [url]
+            } else if let image {
+                shareItems = [image]
+            }
+        }
+        if !shareItems.isEmpty { showShare = true }
     }
 
     private func toggleFavourite() async {

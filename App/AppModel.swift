@@ -71,7 +71,15 @@ final class AppModel {
     }
 
     func handle(url: URL) {
-        guard url.scheme == AppGroup.urlScheme,
+        guard url.scheme == AppGroup.urlScheme else { return }
+        if url.host == "photos" {
+            // Apple doesn't let apps open one specific photo in Photos, so this opens the Photos app.
+            if let photos = URL(string: "photos-redirect://") {
+                UIApplication.shared.open(photos)
+            }
+            return
+        }
+        guard
               let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "id" })?.value else { return }
         openedPhoto = OpenedPhoto(assetID: id, share: url.host == "share")

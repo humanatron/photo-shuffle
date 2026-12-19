@@ -4,19 +4,22 @@ import WidgetKit
 
 // MARK: - Timeline
 
+/// What one button shows and does.
+enum Slot {
+    case action(WidgetAction)
+    case album(id: String, title: String, contains: Bool)
+}
+
 struct ShuffleEntry: TimelineEntry {
     let date: Date
     var assetID: String?
     var image: UIImage?
     var isFavourite = false
-    var isInAlbum = false
-    var albumID: String?
-    var albumTitle: String?
-    var slots: [WidgetAction] = []
+    var slots: [Slot] = []
     var canUndo = false
     var message: String?
 
-    static let placeholder = ShuffleEntry(date: Date(), slots: [.next, .delete, .favourite, .addToAlbum, .share, .undo])
+    static let placeholder = ShuffleEntry(date: Date(), slots: ShuffleWidgetConfiguration.defaults.map { .action($0) })
 }
 
 struct ShuffleProvider: AppIntentTimelineProvider {
@@ -39,9 +42,13 @@ struct ShuffleProvider: AppIntentTimelineProvider {
 
     private func makeEntry(_ config: ShuffleWidgetConfiguration, family: WidgetFamily, allowAutoAdvance: Bool) -> ShuffleEntry {
         var entry = ShuffleEntry(date: Date())
-        entry.slots = Array(config.slots.filter { $0 != .empty }.prefix(family.slotCount))
-        entry.albumID = config.album?.id
-        entry.albumTitle = config.album?.title
+        let chosen = Array(config.slots.filter { $0.action != .empty }.prefix(family.slotCount))
+        entry.slots = chosen.map { slot in
+            if let albumID = slot.albumID {
+                return .album(id: albumID, title: String(slot.title.dropFirst("Album: ".count)), contains: false)
+            }
+            return .action(slot.action ?? .empty)
+        }
 
         guard PhotoLibrary.hasFullAccess else {
             entry.message = "Open Photo Shuffle to allow access to your photos"
@@ -83,8 +90,10 @@ struct ShuffleProvider: AppIntentTimelineProvider {
         }
 
         entry.isFavourite = PhotoLibrary.isFavourite(id)
-        if let albumID = entry.albumID, let album = PhotoLibrary.album(albumID) {
-            entry.isInAlbum = PhotoLibrary.contains(id, album: album)
+        entry.slots = entry.slots.map { slot in
+            guard case let .album(albumID, title, _) = slot else { return slot }
+            let contains = PhotoLibrary.album(albumID).map { PhotoLibrary.contains(id, album: $0) } ?? false
+            return .album(id: albumID, title: title, contains: contains)
         }
         entry.canUndo = !state.history.isEmpty
         entry.message = WidgetStatus.recentError
@@ -121,21 +130,30 @@ struct ShuffleWidgetView: View {
                 }
             }
         }
-        .widgetURL(entry.assetID.map(DeepLink.photo))
     }
 
     private var small: some View {
-        VStack(spacing: 0) {
-            ErrorBanner(message: entry.message)
-            Spacer()
-            HStack(spacing: 6) {
+        ZStack {
+            // The whole photo is a Next button.
+            if let id = entry.assetID {
+                Button(intent: NextPhotoIntent(assetID: id)) {
+                    Color.clear.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            VStack(spacing: 0) {
+                ErrorBanner(message: entry.message)
                 Spacer()
-                ForEach(Array(entry.slots.enumerated()), id: \.offset) { _, action in
-                    ActionButton(action: action, entry: entry, style: .compact)
+                HStack(spacing: 6) {
+                    NextHint()
+                    Spacer()
+                    ForEach(Array(entry.slots.enumerated()), id: \.offset) { _, slot in
+                        ActionButton(slot: slot, entry: entry, style: .compact)
+                    }
                 }
             }
+            .padding(8)
         }
-        .padding(8)
         .containerBackground(for: .widget) {
             PhotoView(image: entry.image)
         }
@@ -143,8 +161,7 @@ struct ShuffleWidgetView: View {
 
     private var medium: some View {
         HStack(spacing: 10) {
-            PhotoView(image: entry.image)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            TappablePhoto(entry: entry, cornerRadius: 14)
             VStack(spacing: 6) {
                 ErrorBanner(message: entry.message)
                 ButtonGrid(slots: entry.slots, entry: entry, columns: 2)
@@ -157,14 +174,41 @@ struct ShuffleWidgetView: View {
 
     private var large: some View {
         VStack(spacing: 8) {
-            PhotoView(image: entry.image)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            TappablePhoto(entry: entry, cornerRadius: 16)
             ErrorBanner(message: entry.message)
             ButtonGrid(slots: entry.slots, entry: entry, columns: 3)
                 .frame(height: 96)
         }
         .padding(12)
         .containerBackground(.background, for: .widget)
+    }
+}
+
+/// The photo as a Next button, with a small arrow in the corner as a hint.
+struct TappablePhoto: View {
+    let entry: ShuffleEntry
+    let cornerRadius: CGFloat
+
+    var body: some View {
+        let photo = PhotoView(image: entry.image)
+            .overlay(alignment: .bottomLeading) { NextHint().padding(6) }
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        if let id = entry.assetID {
+            Button(intent: NextPhotoIntent(assetID: id)) { photo }
+                .buttonStyle(.plain)
+        } else {
+            photo
+        }
+    }
+}
+
+struct NextHint: View {
+    var body: some View {
+        Image(systemName: "arrow.forward")
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 20, height: 20)
+            .background(.black.opacity(0.35), in: Circle())
     }
 }
 
@@ -197,7 +241,7 @@ extension Image {
 }
 
 struct ButtonGrid: View {
-    let slots: [WidgetAction]
+    let slots: [Slot]
     let entry: ShuffleEntry
     let columns: Int
 
@@ -206,8 +250,8 @@ struct ButtonGrid: View {
         VStack(spacing: 6) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(spacing: 6) {
-                    ForEach(Array(row.enumerated()), id: \.offset) { _, action in
-                        ActionButton(action: action, entry: entry, style: .labelled)
+                    ForEach(Array(row.enumerated()), id: \.offset) { _, slot in
+                        ActionButton(slot: slot, entry: entry, style: .labelled)
                     }
                 }
             }
@@ -218,40 +262,52 @@ struct ButtonGrid: View {
 struct ActionButton: View {
     enum Style { case compact, labelled }
 
-    let action: WidgetAction
+    let slot: Slot
     let entry: ShuffleEntry
     let style: Style
 
     var body: some View {
         if let id = entry.assetID {
-            switch action {
-            case .next:
-                Button(intent: NextPhotoIntent(assetID: id)) { face("Next", "arrow.right") }
-                    .buttonStyle(.plain)
-            case .delete:
-                Button(intent: MarkForDeletionIntent(assetID: id)) { face("Delete", "trash", tint: .red) }
-                    .buttonStyle(.plain)
-            case .favourite:
-                Button(intent: ToggleFavouriteIntent(assetID: id)) {
-                    face("Favourite", entry.isFavourite ? "heart.fill" : "heart", tint: .pink)
+            switch slot {
+            case let .album(albumID, title, contains):
+                Button(intent: ToggleAlbumIntent(assetID: id, albumID: albumID)) {
+                    face(title, contains ? "checkmark.rectangle.stack.fill" : "rectangle.stack.badge.plus",
+                         tint: contains ? .green : .primary)
                 }
                 .buttonStyle(.plain)
-            case .addToAlbum:
-                Button(intent: ToggleAlbumIntent(assetID: id, albumID: entry.albumID ?? "")) {
-                    face(entry.albumTitle ?? "Album",
-                         entry.isInAlbum ? "checkmark.rectangle.stack.fill" : "rectangle.stack.badge.plus")
-                }
-                .buttonStyle(.plain)
-            case .share:
-                // A widget can't show the share sheet, so Share opens the app with the photo ready.
-                Link(destination: DeepLink.share(id)) { face("Share", "square.and.arrow.up") }
-            case .undo:
-                Button(intent: UndoIntent()) { face("Undo", "arrow.uturn.backward") }
-                    .buttonStyle(.plain)
-                    .opacity(entry.canUndo ? 1 : 0.4)
-            case .empty:
-                Color.clear
+            case let .action(action):
+                actionButton(action, id: id)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func actionButton(_ action: WidgetAction, id: String) -> some View {
+        switch action {
+        case .next:
+            Button(intent: NextPhotoIntent(assetID: id)) { face("Next", "arrow.right") }
+                .buttonStyle(.plain)
+        case .delete:
+            Button(intent: MarkForDeletionIntent(assetID: id)) { face("Delete", "trash", tint: .red) }
+                .buttonStyle(.plain)
+        case .favourite:
+            Button(intent: ToggleFavouriteIntent(assetID: id)) {
+                face("Favourite", entry.isFavourite ? "heart.fill" : "heart", tint: .pink)
+            }
+            .buttonStyle(.plain)
+        case .undo:
+            Button(intent: UndoIntent()) { face("Undo", "arrow.uturn.backward") }
+                .buttonStyle(.plain)
+                .opacity(entry.canUndo ? 1 : 0.4)
+        case .share:
+            // A widget can't show the share sheet, so Share opens the app with the photo ready.
+            Link(destination: DeepLink.share(id)) { face("Share", "square.and.arrow.up") }
+        case .openPhotos:
+            Link(destination: DeepLink.openPhotos) { face("Photos", "photo.on.rectangle") }
+        case .openApp:
+            Link(destination: DeepLink.photo(id)) { face("App", "arrow.up.forward.app") }
+        case .empty:
+            Color.clear
         }
     }
 

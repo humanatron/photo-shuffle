@@ -12,16 +12,18 @@ struct TipsView: View {
                 }
                 Section("Set its album and buttons") {
                     Step(n: 1, text: "Touch and hold the widget and choose Edit Widget.")
-                    Step(n: 2, text: "Pick the album for Add to album. Each widget has its own, so you can stack two with different albums.")
-                    Step(n: 3, text: "Choose what each button does. Small shows buttons 1 and 2, Medium 1 to 4, Large 1 to 6.")
+                    Step(n: 2, text: "Choose what each button does: an action, or one of your albums. Small shows buttons 1 and 2, Medium 1 to 4, Large 1 to 6.")
+                    Step(n: 3, text: "Each widget has its own buttons, so you can stack two with different albums.")
                 }
                 Section("What the buttons do") {
-                    Row(symbol: "arrow.right", text: "Next shows the next photo.")
+                    Row(symbol: "hand.tap", text: "Tap the photo for the next one.")
                     Row(symbol: "trash", text: "Delete moves it to the “To delete” album and shows the next one. Review it in the To delete tab.")
                     Row(symbol: "heart", text: "Favourite toggles the heart in Photos.")
-                    Row(symbol: "rectangle.stack.badge.plus", text: "Add to album adds it to the widget's album. Tap again to take it out.")
+                    Row(symbol: "rectangle.stack.badge.plus", text: "An album button adds the photo to that album. Tap again to take it out.")
                     Row(symbol: "square.and.arrow.up", text: "Share opens the app with the photo ready to send.")
                     Row(symbol: "arrow.uturn.backward", text: "Undo reverses the last button you tapped.")
+                    Row(symbol: "photo.on.rectangle", text: "Photos opens Apple's Photos app.")
+                    Row(symbol: "arrow.up.forward.app", text: "App opens this photo in Photo Shuffle.")
                 }
                 Section {
                     Text("Add the “Test: add to album” widget (Small) and tap its button. Then check the “Shuffle test” album in Photos. The widget and the Shuffle tab show whether it worked and whether it ran inside the widget.")
