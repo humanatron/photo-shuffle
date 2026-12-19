@@ -122,10 +122,42 @@ enum PhotoLibrary {
 
     /// Really deletes a photo. iOS shows its own confirmation; the photo goes to Recently Deleted.
     static func delete(_ assetID: String) async throws {
-        guard let asset = asset(assetID) else { throw PhotoLibraryError.photoMissing }
+        _ = try await delete([assetID])
+    }
+
+    /// Deletes several photos with one confirmation. Returns the storage freed, in bytes.
+    @discardableResult
+    static func delete(_ assetIDs: [String]) async throws -> Int64 {
+        let result = PHAsset.fetchAssets(withLocalIdentifiers: assetIDs, options: nil)
+        guard result.count > 0 else { throw PhotoLibraryError.photoMissing }
+        var bytes: Int64 = 0
+        result.enumerateObjects { asset, _, _ in bytes += fileSize(asset) }
         try await PHPhotoLibrary.shared().performChanges {
-            PHAssetChangeRequest.deleteAssets([asset] as NSArray)
+            PHAssetChangeRequest.deleteAssets(result)
         }
+        Stats.addDeleted(count: result.count, bytes: bytes)
+        return bytes
+    }
+
+    /// The photo's size on disk (all its files, e.g. a Live Photo's video too). 0 if unknown.
+    static func fileSize(_ asset: PHAsset) -> Int64 {
+        let selector = NSSelectorFromString("fileSize")
+        return PHAssetResource.assetResources(for: asset).reduce(Int64(0)) { total, resource in
+            guard resource.responds(to: selector),
+                  let size = resource.value(forKey: "fileSize") as? NSNumber else { return total }
+            return total + size.int64Value
+        }
+    }
+
+    /// All screenshots, newest first.
+    static func screenshotIDs() -> [String] {
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "mediaType == %d AND (mediaSubtypes & %d) != 0",
+                                        PHAssetMediaType.image.rawValue, PHAssetMediaSubtype.photoScreenshot.rawValue)
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        var ids: [String] = []
+        PHAsset.fetchAssets(with: options).enumerateObjects { asset, _, _ in ids.append(asset.localIdentifier) }
+        return ids
     }
 
     static func setHidden(_ assetID: String, _ hidden: Bool) async throws {

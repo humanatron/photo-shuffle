@@ -25,6 +25,8 @@ struct PhotoDetailView: View {
     @State private var errorMessage: String?
     @State private var didAutoShare = false
     @State private var didAutoDelete = false
+    @State private var showSweep = false
+    @State private var showAlbums = false
 
     init(assetID: String, startSharing: Bool, startDeleting: Bool = false, isMain: Bool = false, onSettings: (() -> Void)? = nil) {
         self.startSharing = startSharing
@@ -82,6 +84,10 @@ struct PhotoDetailView: View {
                         Button("Hide photo", systemImage: "eye.slash") {
                             Task { await hide() }
                         }
+                        Divider()
+                        Button("Screenshot Sweep", systemImage: "timer") {
+                            showSweep = true
+                        }
                     } label: {
                         circleIcon("ellipsis")
                     }
@@ -112,6 +118,14 @@ struct PhotoDetailView: View {
                         Image(systemName: isFavourite ? "heart.fill" : "heart")
                     }
                     .accessibilityLabel("Favourite")
+                    .sensoryFeedback(.success, trigger: isFavourite) { _, new in new }
+                    Spacer()
+                    Button {
+                        showAlbums = true
+                    } label: {
+                        Image(systemName: "rectangle.stack.badge.plus")
+                    }
+                    .accessibilityLabel("Add to album")
                     Spacer()
                     Button {
                         showEditor = true
@@ -146,6 +160,13 @@ struct PhotoDetailView: View {
                     PhotoInfoSheet(info: info)
                         .presentationDetents([.medium, .large])
                 }
+            }
+            .sheet(isPresented: $showAlbums) {
+                AlbumPickerView(assetID: assetID) { showAlbums = false }
+                    .presentationDetents([.medium, .large])
+            }
+            .fullScreenCover(isPresented: $showSweep) {
+                ScreenshotSweepView()
             }
             .fullScreenCover(isPresented: $showEditor) {
                 CropRotateView(assetID: assetID) { edited in

@@ -25,6 +25,12 @@ struct ShuffleRange: Codable, Equatable {
     var customEnd: Date = Date()
     var albumID: String?
     var albumTitle: String?
+    /// Optional so ranges saved by older versions still load.
+    var skipScreenshotsSetting: Bool?
+    var skipScreenshots: Bool {
+        get { skipScreenshotsSetting ?? false }
+        set { skipScreenshotsSetting = newValue }
+    }
 
     static func load() -> ShuffleRange {
         guard let data = AppGroup.defaults.data(forKey: SharedKeys.shuffleRange),

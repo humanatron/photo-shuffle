@@ -33,6 +33,11 @@ struct TipsView: View {
                     Text("Tips")
                 }
                 Section {
+                    Text("In the full photo, tap “…” then Screenshot Sweep: a 60-second run through your screenshots. Swipe left to delete, right to keep, and decide fast for a combo. Nothing is deleted until the end, when Apple asks once. Your totals are in Settings > Stats.")
+                } header: {
+                    Text("Screenshot Sweep")
+                }
+                Section {
                     Text("iOS doesn't let any app open a specific photo in Apple's Photos app. To find one: open the photo here, tap “i”, and tap the date to copy it. Then open Photos (the widget's Photos button works), tap Search and paste. The day shows under Collections, not Photos.")
                 } header: {
                     Text("Finding a photo in Apple Photos")

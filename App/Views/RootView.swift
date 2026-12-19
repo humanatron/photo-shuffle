@@ -84,6 +84,8 @@ struct SettingsView: View {
         TabView {
             RangeView()
                 .tabItem { Label("Shuffle", systemImage: "shuffle") }
+            StatsView()
+                .tabItem { Label("Stats", systemImage: "chart.bar") }
             TipsView()
                 .tabItem { Label("Widget", systemImage: "square.grid.2x2") }
         }

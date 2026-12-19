@@ -53,6 +53,10 @@ enum ShuffleBuilder {
             predicates.append(NSPredicate(format: "(mediaSubtypes & %d) != 0", PHAssetMediaSubtype.photoScreenshot.rawValue))
         }
 
+        if range.skipScreenshots && range.kind != .screenshots {
+            predicates.append(NSPredicate(format: "(mediaSubtypes & %d) == 0", PHAssetMediaSubtype.photoScreenshot.rawValue))
+        }
+
         let options = PHFetchOptions()
         options.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
 

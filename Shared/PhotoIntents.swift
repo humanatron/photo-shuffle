@@ -23,6 +23,7 @@ struct NextPhotoIntent: AppIntent {
             state.record(HistoryEntry(action: .next, assetID: assetID, pointerBefore: state.pointer))
             state.advance()
         }
+        Stats.addSeen()
         return .result()
     }
 }

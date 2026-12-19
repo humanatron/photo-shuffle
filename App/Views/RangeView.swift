@@ -43,6 +43,10 @@ struct RangeView: View {
                         }
                     }
 
+                    if model.range.kind != .screenshots {
+                        Toggle("Skip screenshots", isOn: $model.range.skipScreenshots)
+                    }
+
                     Button {
                         Task { await model.rebuild() }
                     } label: {
