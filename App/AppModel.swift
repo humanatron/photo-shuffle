@@ -55,8 +55,6 @@ final class AppModel {
     func requestAccess() async {
         authorization = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
         if hasAnyAccess {
-            // Make the To delete album now so it's there the first time the widget needs it.
-            _ = try? await PhotoLibrary.toDeleteAlbum()
             if ShuffleStore.load().ids.isEmpty { await rebuild() }
         }
     }

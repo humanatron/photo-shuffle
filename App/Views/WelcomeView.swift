@@ -15,7 +15,7 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Point(symbol: "shuffle", text: "A Home Screen widget shows your photos in a shuffled order.")
                 Point(symbol: "hand.tap", text: "Sort each one from the widget: Next, Delete, Favourite or Add to album.")
-                Point(symbol: "trash", text: "Delete only moves a photo to a “To delete” album. Nothing is gone until you review it here.")
+                Point(symbol: "rectangle.stack", text: "Album buttons only add photos to albums. Nothing is ever deleted by this app.")
                 Point(symbol: "lock", text: "Choose “Allow Full Access”. With limited access the app can only see the few photos you pick, so the shuffle would be tiny.")
             }
             .padding(.horizontal)

@@ -10,8 +10,6 @@ struct RootView: View {
                 TabView {
                     RangeView()
                         .tabItem { Label("Shuffle", systemImage: "shuffle") }
-                    ToDeleteView()
-                        .tabItem { Label("To delete", systemImage: "trash") }
                     TipsView()
                         .tabItem { Label("Widget", systemImage: "square.grid.2x2") }
                 }

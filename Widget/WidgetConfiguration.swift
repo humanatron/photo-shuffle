@@ -81,9 +81,8 @@ struct SlotQuery: EntityQuery {
     }
 
     func suggestedEntities() async throws -> [SlotEntity] {
-        let actions = WidgetAction.allCases.map(SlotEntity.forAction)
+        let actions = WidgetAction.allCases.filter { $0 != .delete }.map(SlotEntity.forAction)
         let albums = PhotoLibrary.userAlbums()
-            .filter { $0.title != PhotoLibrary.toDeleteTitle }
             .map { SlotEntity.album(id: $0.id, title: $0.title) }
         return actions + albums
     }
@@ -112,7 +111,7 @@ struct ShuffleWidgetConfiguration: WidgetConfigurationIntent {
     init() {}
 
     /// What a slot does when it hasn't been set.
-    static let defaults: [WidgetAction] = [.delete, .back, .favourite, .undo, .share, .openApp]
+    static let defaults: [WidgetAction] = [.favourite, .back, .undo, .share, .openPhotos, .openApp]
 
     var colors: [ButtonColor] { [color1, color2, color3, color4, color5, color6] }
 

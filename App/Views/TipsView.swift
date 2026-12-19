@@ -17,7 +17,6 @@ struct TipsView: View {
                 }
                 Section("What the buttons do") {
                     Row(symbol: "hand.tap", text: "Tap the photo for the next one.")
-                    Row(symbol: "trash", text: "Delete moves it to the “To delete” album and shows the next one. Review it in the To delete tab.")
                     Row(symbol: "heart", text: "Favourite toggles the heart in Photos.")
                     Row(symbol: "rectangle.stack.badge.plus", text: "An album button adds the photo to that album. Tap again to take it out.")
                     Row(symbol: "square.and.arrow.up", text: "Share opens the app with the photo ready to send.")
@@ -28,7 +27,7 @@ struct TipsView: View {
                 Section {
                     Text("Tap the photo or the small arrow in the bottom right for the next photo, and the arrow in the bottom left to go back.")
                     Text("Each button's icon and label can have its own colour, to tell albums apart: Edit Widget, then “Button colour”.")
-                    Text("The Delete button moves photos into an album for review, never deletes them. Choose which album in the Shuffle tab.")
+                    Text("To clear out photos: make an album like “To delete” in Photos, add it as a widget button, and tap it on photos you don't want. Later, open that album in Photos, select all and delete.")
                 } header: {
                     Text("Tips")
                 }

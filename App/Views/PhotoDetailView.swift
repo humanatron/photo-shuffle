@@ -11,7 +11,6 @@ struct PhotoDetailView: View {
     @State private var shareItems: [Any] = []
     @State private var isPreparingShare = false
     @State private var isFavourite = false
-    @State private var markedForDeletion = false
     @State private var missing = false
     @State private var dateTaken: String?
     @State private var info: PhotoInfo?
@@ -87,13 +86,6 @@ struct PhotoDetailView: View {
                             Image(systemName: "square.and.arrow.up")
                         }
                     }
-                    Spacer()
-                    Button(role: .destructive) {
-                        Task { await markForDeletion() }
-                    } label: {
-                        Image(systemName: markedForDeletion ? "trash.fill" : "trash")
-                    }
-                    .disabled(markedForDeletion)
                 }
             }
             .toolbarBackground(.visible, for: .bottomBar)
@@ -111,9 +103,6 @@ struct PhotoDetailView: View {
         guard let asset = PhotoLibrary.asset(assetID) else { missing = true; return }
         dateTaken = asset.creationDate?.formatted(date: .long, time: .omitted)
         isFavourite = PhotoLibrary.isFavourite(assetID)
-        if let album = PhotoLibrary.existingToDeleteAlbum() {
-            markedForDeletion = PhotoLibrary.contains(assetID, album: album)
-        }
         Task { info = await PhotoInfo.load(for: asset) }
         let screen = UIScreen.main.bounds.size
         let scale = UIScreen.main.scale
@@ -145,16 +134,6 @@ struct PhotoDetailView: View {
         do {
             try await PhotoLibrary.setFavourite(assetID, newValue)
             isFavourite = newValue
-            WidgetCenter.shared.reloadAllTimelines()
-        } catch {}
-    }
-
-    private func markForDeletion() async {
-        do {
-            let album = try await PhotoLibrary.toDeleteAlbum()
-            try await PhotoLibrary.add(assetID, to: album)
-            markedForDeletion = true
-            ShuffleStore.update { $0.remove(id: assetID) }
             WidgetCenter.shared.reloadAllTimelines()
         } catch {}
     }

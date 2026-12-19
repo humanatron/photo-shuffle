@@ -5,7 +5,6 @@ struct RangeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
     @State private var albums: [AlbumInfo] = []
-    @State private var deleteAlbumID: String = ""
 
     var body: some View {
         @Bindable var model = model
@@ -60,22 +59,6 @@ struct RangeView: View {
                     Text("Photos only. Live Photos show as stills. Photos stored in iCloud are included; the app fetches small copies ahead of time.")
                 }
 
-                Section {
-                    Picker("Delete puts photos in", selection: $deleteAlbumID) {
-                        Text("“\(PhotoLibrary.toDeleteTitle)” (made by this app)").tag("")
-                        ForEach(albums.filter { $0.title != PhotoLibrary.toDeleteTitle }) { album in
-                            Text(album.title).tag(album.id)
-                        }
-                    }
-                    .onChange(of: deleteAlbumID) { _, newID in
-                        PhotoLibrary.setDeleteAlbum(id: newID.isEmpty ? nil : newID)
-                    }
-                } header: {
-                    Text("Delete button")
-                } footer: {
-                    Text("The widget's Delete button never deletes anything. It moves the photo into this album so you can review it in the To delete tab. Pick your own album if you already have one for this.")
-                }
-
                 Section("Now shuffling") {
                     LabeledContent("Range", value: model.rangeSummary.isEmpty ? "Not started" : model.rangeSummary)
                     LabeledContent("Photos", value: model.photoCount.formatted())
@@ -101,7 +84,6 @@ struct RangeView: View {
             .closeAppButton()
             .onAppear {
                 albums = PhotoLibrary.userAlbums()
-                deleteAlbumID = PhotoLibrary.customDeleteAlbumID ?? ""
             }
             .refreshable { model.refresh() }
         }
