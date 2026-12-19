@@ -27,7 +27,7 @@ struct TipsView: View {
                 Section {
                     Text("Use the arrows in the bottom corners for the next or previous photo. To make a photo tap go to the next photo instead, Edit Widget and turn off “Tap photo to open it in the app”.")
                     Text("Each button's icon and label can have its own colour, to tell albums apart: Edit Widget, then “Button colour”.")
-                    Text("To clear out photos: make an album like “To delete” in Photos, add it as a widget button, and tap it on photos you don't want. Later, open that album in Photos, select all and delete.")
+                    Text("To clear out photos: tap the “To delete” button on photos you don't want (the app offers to make this album when you first open it). Later, open that album in Photos, select all and delete. You can swap in any album of your own.")
                 } header: {
                     Text("Tips")
                 }

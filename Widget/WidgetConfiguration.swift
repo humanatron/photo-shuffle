@@ -112,11 +112,16 @@ struct ShuffleWidgetConfiguration: WidgetConfigurationIntent {
     init() {}
 
     /// What a slot does when it hasn't been set.
-    static let defaults: [WidgetAction] = [.favourite, .back, .undo, .share, .openPhotos, .openApp]
+    static let defaults: [WidgetAction] = [.favourite, .undo, .share, .openPhotos, .openApp, .back]
 
     var colors: [ButtonColor] { [color1, color2, color3, color4, color5, color6] }
 
     var slots: [SlotEntity] {
-        zip([slot1, slot2, slot3, slot4, slot5, slot6], Self.defaults).map { $0 ?? .forAction($1) }
+        // Unset buttons: the "To delete" album first (if there is one), then the default actions.
+        var fallback = Self.defaults.map(SlotEntity.forAction)
+        if let album = PhotoLibrary.existingToDeleteAlbum() {
+            fallback.insert(.album(id: album.localIdentifier, title: album.localizedTitle ?? PhotoLibrary.toDeleteTitle), at: 0)
+        }
+        return zip([slot1, slot2, slot3, slot4, slot5, slot6], fallback).map { $0 ?? $1 }
     }
 }
