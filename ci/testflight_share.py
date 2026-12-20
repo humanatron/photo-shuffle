@@ -140,4 +140,5 @@ s, b = call("GET", f"/v1/betaGroups/{group['id']}")
 a = b.get("data", {}).get("attributes", {})
 print(f"Group public link enabled={a.get('publicLinkEnabled')} link={a.get('publicLink')}")
 s, b = call("GET", f"/v1/builds/{build_id}/betaAppReviewSubmission")
-print("Review state:", b.get("data", {}).get("attributes", {}).get("betaReviewState") if s == 200 else f"none (HTTP {s})")
+data = (b.get("data") or {}) if s == 200 else {}
+print("Review state:", (data.get("attributes") or {}).get("betaReviewState") or f"not submitted (HTTP {s})")
