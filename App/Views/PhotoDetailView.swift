@@ -20,7 +20,16 @@ struct PhotoDetailView: View {
     @State private var dateTaken: String?
     @State private var info: PhotoInfo?
     @State private var showInfo = false
-    @State private var showEditor = false
+    @State private var marked: Set<String> = []
+    @State private var undoStack: [UndoStep] = []
+
+    /// Things the Undo button can take back.
+    enum UndoStep {
+        case marked(id: String, position: Int)
+        case unmarked(id: String)
+        case hidden(id: String, position: Int)
+        case favourite(id: String, was: Bool)
+    }
     @State private var sameDay: [String] = []
     @State private var errorMessage: String?
     @State private var didAutoShare = false
@@ -55,6 +64,17 @@ struct PhotoDetailView: View {
                         }
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
+                    .overlay(alignment: .top) {
+                        if marked.contains(assetID) {
+                            Label("In To delete · tap the trash again to keep it", systemImage: "trash.fill")
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(.red.opacity(0.85), in: Capsule())
+                                .foregroundStyle(.white)
+                                .padding(.top, 8)
+                        }
+                    }
                 }
                 // Shortcuts under the photo (kept out of the top bar, where iOS hides their labels).
                 HStack(spacing: 8) {
@@ -75,7 +95,7 @@ struct PhotoDetailView: View {
                 .buttonStyle(.plain)
                 .padding(.vertical, 6)
                 if sameDay.count > 1 {
-                    SameDayStrip(ids: sameDay, selected: $assetID)
+                    SameDayStrip(ids: sameDay, selected: $assetID, marked: marked)
                 }
             }
             .background(Color.black.ignoresSafeArea())
@@ -147,12 +167,12 @@ struct PhotoDetailView: View {
                     .accessibilityLabel("Add to album")
                     Spacer()
                     Button {
-                        showEditor = true
+                        Task { await undo() }
                     } label: {
-                        Image(systemName: "crop.rotate")
+                        Image(systemName: "arrow.uturn.backward")
                     }
-                    .accessibilityLabel("Crop and rotate")
-                    .disabled(image == nil)
+                    .accessibilityLabel("Undo")
+                    .disabled(undoStack.isEmpty)
                     Spacer()
                     Button {
                         Task { await share() }
@@ -166,11 +186,11 @@ struct PhotoDetailView: View {
                     .accessibilityLabel("Share")
                     Spacer()
                     Button(role: .destructive) {
-                        Task { await markForDeletion() }
+                        Task { await toggleMarked() }
                     } label: {
-                        Image(systemName: "trash")
+                        Image(systemName: marked.contains(assetID) ? "trash.slash.fill" : "trash")
                     }
-                    .accessibilityLabel("Add to To delete")
+                    .accessibilityLabel(marked.contains(assetID) ? "Take out of To delete" : "Add to To delete")
                 }
             }
             .toolbarBackground(.visible, for: .bottomBar)
@@ -189,11 +209,6 @@ struct PhotoDetailView: View {
             }
             .fullScreenCover(isPresented: $showSweep) {
                 ScreenshotSweepView()
-            }
-            .fullScreenCover(isPresented: $showEditor) {
-                CropRotateView(assetID: assetID) { edited in
-                    if edited { Task { await load() } }
-                }
             }
             .alert("Something went wrong", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
@@ -230,6 +245,9 @@ struct PhotoDetailView: View {
         dateTaken = asset.creationDate?.formatted(date: .abbreviated, time: .omitted)
         isFavourite = PhotoLibrary.isFavourite(assetID)
         refreshToDeleteCount()
+        if marked.isEmpty, let album = PhotoLibrary.existingToDeleteAlbum() {
+            marked = Set(PhotoLibrary.assetIDs(in: album))
+        }
         if sameDay.isEmpty || !sameDay.contains(assetID) {
             sameDay = PhotoLibrary.sameDayPhotoIDs(as: asset)
         }
@@ -277,6 +295,7 @@ struct PhotoDetailView: View {
         let newValue = !isFavourite
         do {
             try await PhotoLibrary.setFavourite(assetID, newValue)
+            undoStack.append(.favourite(id: assetID, was: !newValue))
             isFavourite = newValue
             WidgetCenter.shared.reloadAllTimelines()
         } catch {
@@ -302,21 +321,97 @@ struct PhotoDetailView: View {
         toDeleteCount = PhotoLibrary.existingToDeleteAlbum().map { PhotoLibrary.assetIDs(in: $0).count } ?? 0
     }
 
-    /// Trash button: adds the photo to "To delete" and moves on. Empty the album later in one go.
-    private func markForDeletion() async {
+    /// Trash button: selects the photo for deletion (adds it to "To delete") and moves to the next one,
+    /// or, if it's already selected, takes it back out. Empty the album later in one go.
+    private func toggleMarked() async {
+        let id = assetID
         do {
             let album = try await PhotoLibrary.toDeleteAlbum()
-            try await PhotoLibrary.add(assetID, to: album)
+            if marked.contains(id) {
+                try await PhotoLibrary.remove(id, from: album)
+                marked.remove(id)
+                restoreToShuffle(id, at: ShuffleStore.load().pointer)
+                undoStack.append(.unmarked(id: id))
+            } else {
+                try await PhotoLibrary.add(id, to: album)
+                marked.insert(id)
+                var position = 0
+                ShuffleStore.update { state in
+                    position = state.ids.firstIndex(of: id) ?? state.pointer
+                    state.remove(id: id)
+                }
+                undoStack.append(.marked(id: id, position: position))
+                moveToNextUnmarked()
+            }
             refreshToDeleteCount()
-            photoGone()
+            WidgetCenter.shared.reloadAllTimelines()
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    private func hide() async {
+    /// Next photo from the same day that isn't selected; otherwise the next shuffle photo.
+    private func moveToNextUnmarked() {
+        if let index = sameDay.firstIndex(of: assetID),
+           let next = sameDay[(index + 1)...].first(where: { !marked.contains($0) }) {
+            assetID = next
+        } else if isMain, let next = ShuffleStore.load().currentID, next != assetID {
+            sameDay = []
+            assetID = next
+        }
+    }
+
+    private func restoreToShuffle(_ id: String, at position: Int) {
+        ShuffleStore.update { state in
+            let pointer = state.pointer
+            state.reinsert(id: id, at: position)
+            state.pointer = min(pointer, max(state.ids.count - 1, 0))
+        }
+    }
+
+    private func undo() async {
+        guard let step = undoStack.popLast() else { return }
         do {
-            try await PhotoLibrary.setHidden(assetID, true)
+            switch step {
+            case let .marked(id, position):
+                if let album = PhotoLibrary.existingToDeleteAlbum() { try await PhotoLibrary.remove(id, from: album) }
+                marked.remove(id)
+                restoreToShuffle(id, at: position)
+                show(id)
+            case let .unmarked(id):
+                let album = try await PhotoLibrary.toDeleteAlbum()
+                try await PhotoLibrary.add(id, to: album)
+                marked.insert(id)
+                ShuffleStore.update { $0.remove(id: id) }
+                show(id)
+            case let .hidden(id, position):
+                try await PhotoLibrary.setHidden(id, false)
+                restoreToShuffle(id, at: position)
+                sameDay = []
+                show(id)
+            case let .favourite(id, was):
+                try await PhotoLibrary.setFavourite(id, was)
+                show(id)
+                isFavourite = was
+            }
+            refreshToDeleteCount()
+            WidgetCenter.shared.reloadAllTimelines()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func show(_ id: String) {
+        if !sameDay.isEmpty && !sameDay.contains(id) { sameDay = [] }
+        assetID = id
+    }
+
+    private func hide() async {
+        let id = assetID
+        do {
+            let position = ShuffleStore.load().ids.firstIndex(of: id) ?? ShuffleStore.load().pointer
+            try await PhotoLibrary.setHidden(id, true)
+            undoStack.append(.hidden(id: id, position: position))
             photoGone()
         } catch {
             errorMessage = error.localizedDescription
@@ -345,6 +440,7 @@ struct PhotoDetailView: View {
 struct SameDayStrip: View {
     let ids: [String]
     @Binding var selected: String
+    var marked: Set<String> = []
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -363,7 +459,16 @@ struct SameDayStrip: View {
                                             .stroke(.white, lineWidth: 2)
                                     }
                                 }
-                                .opacity(id == selected ? 1 : 0.7)
+                                .overlay(alignment: .bottomTrailing) {
+                                    if marked.contains(id) {
+                                        Image(systemName: "trash.circle.fill")
+                                            .symbolRenderingMode(.multicolor)
+                                            .foregroundStyle(.white, .red)
+                                            .font(.system(size: 16))
+                                            .padding(2)
+                                    }
+                                }
+                                .opacity(id == selected ? 1 : (marked.contains(id) ? 0.45 : 0.7))
                         }
                         .buttonStyle(.plain)
                         .id(id)

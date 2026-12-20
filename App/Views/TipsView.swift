@@ -17,7 +17,7 @@ struct TipsView: View {
                 }
                 Section("What the buttons do") {
                     Row(symbol: "trash", text: "Delete adds the photo to the “To delete” album and shows the next one. When you're ready, open the app and tap “Review & empty”: Apple asks once for the whole batch.")
-                    Row(symbol: "hand.tap", text: "Tap the photo to open it full size in Photo Shuffle. Pinch to zoom and swipe for other photos from that day. You can also favourite, crop and rotate, share, delete or hide it.")
+                    Row(symbol: "hand.tap", text: "Tap the photo to open it full size in Photo Shuffle. Pinch to zoom and swipe for other photos from that day. Tap the trash to select a photo for deleting (tap again to unselect), and Undo takes back your last step.")
                     Row(symbol: "heart", text: "Favourite toggles the heart in Photos.")
                     Row(symbol: "rectangle.stack.badge.plus", text: "An album button adds the photo to that album. Tap again to take it out.")
                     Row(symbol: "square.and.arrow.up", text: "Share opens the app with the photo ready to send.")
