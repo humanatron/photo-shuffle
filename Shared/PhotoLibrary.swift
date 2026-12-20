@@ -149,6 +149,19 @@ enum PhotoLibrary {
         }
     }
 
+    /// Whether the photo's full picture is stored on this device (not only in iCloud).
+    /// Apple has no official check, so this reads the resource's "locallyAvailable" flag; if that
+    /// isn't there, it counts the photo as on the device.
+    static func isOnDevice(_ asset: PHAsset) -> Bool {
+        let resources = PHAssetResource.assetResources(for: asset)
+        guard let resource = resources.first(where: { $0.type == .fullSizePhoto })
+                ?? resources.first(where: { $0.type == .photo })
+                ?? resources.first else { return false }
+        let key = "locallyAvailable"
+        guard resource.responds(to: NSSelectorFromString(key)) else { return true }
+        return (resource.value(forKey: key) as? Bool) ?? true
+    }
+
     /// All screenshots, newest first.
     static func screenshotIDs() -> [String] {
         let options = PHFetchOptions()

@@ -7,64 +7,64 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1196CD9F4A961F7B4ECB8A0A /* PhotoIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A961934F70402E6E4E317D /* PhotoIntents.swift */; };
-		1222014E656363BDECD36F9A /* PhotoShuffleWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 45DFE2589F19B5117F0523D9 /* PhotoShuffleWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		1B038029EE45BDAAA613FC52 /* Stats.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A20DDB1A47FC8B681DD87A /* Stats.swift */; };
-		1BF214574C8A3489C1C2AC9C /* AlbumSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4DC3FCD89C13291E1755008 /* AlbumSetupView.swift */; };
-		24DF9614B419D0F6FCCFA837 /* PhotoDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E038F5B0E1443101E693DBF5 /* PhotoDetailView.swift */; };
-		250B5440378BA6C1C003DF6A /* ZoomableImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1341F58BEC0B571001DEF8F /* ZoomableImage.swift */; };
-		34E338C986E8DE2620F4F417 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73CF1827DBB7537A9D8DF57D /* StatsView.swift */; };
-		35D4B56A54F4699AF6040139 /* PhotoLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40A9234C81CBEE342777162 /* PhotoLibrary.swift */; };
-		3DB28CE9C8588A65D08DB2A8 /* WidgetConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D9AFAA9E99559ED103E40D9 /* WidgetConfiguration.swift */; };
-		4235799DBD7A28D870485DF5 /* PhotoShuffleWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E4B2D8AA6E5382A2D4FFB7 /* PhotoShuffleWidgetBundle.swift */; };
-		471EBF427A88FEBC82828C30 /* PhotoInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D97DA9112EDC719AA7918FB /* PhotoInfo.swift */; };
-		4EEA9C77DF83DF1DBBC1FC2F /* TipsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3568FA7EABA3309B483F4C2 /* TipsView.swift */; };
-		5D879B016854AD7F6FC50097 /* PhotoLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40A9234C81CBEE342777162 /* PhotoLibrary.swift */; };
-		61B2717ECA7A81EDA7FA63B1 /* CloseAppButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = D707A371C17581FF6A1E9E9C /* CloseAppButton.swift */; };
-		630E1E9E9424052B44E3F641 /* ThumbnailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF699DF4DB3442CA944270D2 /* ThumbnailCache.swift */; };
-		65DBE1639EB94F56208EB3F7 /* TestAlbumWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D71DE148E12E48B353338AFB /* TestAlbumWidget.swift */; };
-		6C65F53D77236B97C8F27FAB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A46366809DD9DA9E8358E42 /* RootView.swift */; };
-		81A000B1A871A79381AF7E4E /* AddToAlbum.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6AC2902F29A1974499CEBB0 /* AddToAlbum.swift */; };
-		857980BB4A97CB3826CAD986 /* ShuffleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D39D9A67773E5468A35AAE /* ShuffleStore.swift */; };
-		89AC0263449C1797F63468A2 /* PhotoIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A961934F70402E6E4E317D /* PhotoIntents.swift */; };
-		8AFE1A2F7B11B83D0882EB93 /* CropRotateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09E2A926D6D4E10DBE19CF54 /* CropRotateView.swift */; };
-		9167007D00348A372B675498 /* RangeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2C491A704935B9E6CA423C7 /* RangeView.swift */; };
-		9E3B726644ADACBFEBA30856 /* Stats.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A20DDB1A47FC8B681DD87A /* Stats.swift */; };
-		AE7E189F4CABE3983DF86203 /* ShuffleBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3380B0B815057BF9102A147F /* ShuffleBuilder.swift */; };
-		BDEC612B3AA243D480C3F22E /* ToDeleteReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A817CE93F10FBE263719DFE7 /* ToDeleteReviewView.swift */; };
-		C2C5C5B0B91FE9E463EB4FA0 /* PhotoShuffleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEEC7028EC2B49B6AF4AE7B4 /* PhotoShuffleApp.swift */; };
-		C87C874B050EA55E3D334203 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B56023778C5B2B00E7BE0A11 /* Assets.xcassets */; };
-		D08C65AF95C2490B83C9934E /* ThumbnailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF699DF4DB3442CA944270D2 /* ThumbnailCache.swift */; };
-		DFC9E5589AA9A75D91C4B6BF /* ShuffleWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0C05D4C14FC5F943C372AA8 /* ShuffleWidget.swift */; };
-		E123CF1F35C536745FEA288D /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB63562E6D3F1DC07F3622E8 /* AppGroup.swift */; };
-		E7EE25D9D118C301F69A15DF /* ShuffleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D39D9A67773E5468A35AAE /* ShuffleStore.swift */; };
-		E912A4A1EF75C0FE97D0A664 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31E40312A3D757124185563A /* AppModel.swift */; };
-		EAAC5AE7326443D6C315E027 /* ShuffleRange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779CCA9BF7899A4235368E46 /* ShuffleRange.swift */; };
-		F5271D2E95507B30866E9A4F /* ScreenshotSweepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADB1BB5B142E8A2803DBA6F /* ScreenshotSweepView.swift */; };
-		F6A9B69CA8628C7F4015E946 /* ShuffleRange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779CCA9BF7899A4235368E46 /* ShuffleRange.swift */; };
-		F93FAD6A0F1056CC454BB1F1 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EEE25407521BEDF4508967C /* WelcomeView.swift */; };
-		FC76EAA6B818EE9D575B3363 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB63562E6D3F1DC07F3622E8 /* AppGroup.swift */; };
-		FE8A95B0B6A831C010B4BDD7 /* AssetImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E06F0B0853AD2744E0A79EE /* AssetImage.swift */; };
+		08F23F29DFD56E2F3B828719 /* Stats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842289747E5203F31CB36476 /* Stats.swift */; };
+		0CB8555CD46D98D2DDF91D2A /* ShuffleRange.swift in Sources */ = {isa = PBXBuildFile; fileRef = B264E13B256CAA27BB47A348 /* ShuffleRange.swift */; };
+		1C03956D600E6E32AE4A40B7 /* PhotoDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA154E979554E43188A61737 /* PhotoDetailView.swift */; };
+		1D4EDB93ECC02C4F4D2B355F /* Stats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 842289747E5203F31CB36476 /* Stats.swift */; };
+		1F44A43AFB50FEA480A6B40A /* PhotoLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D4FE75DAA6EC4E50DEBC37B /* PhotoLibrary.swift */; };
+		2E7D78E01C87418D1B719401 /* PhotoInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CE6ECE0741D8C0B6D11544 /* PhotoInfo.swift */; };
+		335C761D4C9CEACCDC115593 /* WidgetConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96203C7F475C6C1FCADFD616 /* WidgetConfiguration.swift */; };
+		370416072314C236DD0406BC /* CloseAppButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B5EEA93DD06F60A3C0F2AC /* CloseAppButton.swift */; };
+		3BD4227822F513A827A9DE15 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD9689496F4155FBC4737AED /* WelcomeView.swift */; };
+		3CCC140208CB6EBA8F6DBF63 /* ThumbnailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DB788E2C6C6A83C7364260F /* ThumbnailCache.swift */; };
+		4023BC51E5AA754DF7396292 /* CropRotateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4AE36B746A484124AF0B9F9 /* CropRotateView.swift */; };
+		440D71BC7FE50F2840F1231D /* ShuffleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F6FA33999B09ED02F1F8C6 /* ShuffleStore.swift */; };
+		49445EAC76BDEFFFB015B2C7 /* TipsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 203BEA49F1A478053C0A691C /* TipsView.swift */; };
+		4AF645216CAE6985B6AFF4B1 /* ShuffleRange.swift in Sources */ = {isa = PBXBuildFile; fileRef = B264E13B256CAA27BB47A348 /* ShuffleRange.swift */; };
+		4C87ECE97118D325EE1EE287 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EF85D7C7EE3A1932718A8EDC /* Assets.xcassets */; };
+		4F3AFBFCFC419B44D8F6BB51 /* PhotoIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F490293F0D4B22A9EAFFE06 /* PhotoIntents.swift */; };
+		50F764569530774E07ED5031 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82842A843ACF3CF55143E5BF /* RootView.swift */; };
+		606BEF399AA1BA5B8A3B47DA /* PhotoShuffleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4687B80AEA4B7222E1B0F8F /* PhotoShuffleApp.swift */; };
+		6129775258AE6D236152928F /* ShuffleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F6FA33999B09ED02F1F8C6 /* ShuffleStore.swift */; };
+		6C8D5B51C07FD46DA0F9A7AF /* ScreenshotSweepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D29BC03284C0EAE3B83E42 /* ScreenshotSweepView.swift */; };
+		880B9C423320175EB2422995 /* ShuffleBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2C3BAD68C1FC7FC0643DBA4 /* ShuffleBuilder.swift */; };
+		930B602A1207AE82FB1557A3 /* PhotoLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D4FE75DAA6EC4E50DEBC37B /* PhotoLibrary.swift */; };
+		976A5AB6A680A550C93FB9AB /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 151039529E7442F7E9312DF0 /* AppGroup.swift */; };
+		99A351EE12767B45FCE20F34 /* ShuffleWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E371FEB3AD298A6E6EEFDB8 /* ShuffleWidget.swift */; };
+		9D258689D35BF490B91BFC7D /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A07F0DACA1AFBB1C74039AFF /* AppModel.swift */; };
+		9E2639AE17ACEEB743FADD8F /* ZoomableImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925E92C87A855169A2D40914 /* ZoomableImage.swift */; };
+		9E47EECE0A0A2029F0DE93E6 /* PhotoIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F490293F0D4B22A9EAFFE06 /* PhotoIntents.swift */; };
+		A1B85B6BCB346CA832F34B18 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FAD4697A0CA35F180E6719C /* StatsView.swift */; };
+		A9806F47751397215DACF66B /* PhotoShuffleWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6CA248EBA6B84B087CCF2BC9 /* PhotoShuffleWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		ABB28214770E78D55E474527 /* RangeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D41F0A2C44B5F05D40091E3 /* RangeView.swift */; };
+		ACEE559BC5FF0CD0CA26722E /* AlbumSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34605322381F1C94DC0F60CA /* AlbumSetupView.swift */; };
+		B92656D74B5F63045D447603 /* AssetImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED47973DCB6BD8BA9DE045B4 /* AssetImage.swift */; };
+		C16EA7A0049816563137968B /* PhotoShuffleWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0D53074708FE73F9B131264 /* PhotoShuffleWidgetBundle.swift */; };
+		C189F8F0B79FE2F1AC6DD2CA /* AddToAlbum.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B98526C3DC6E4F71D87D5F5 /* AddToAlbum.swift */; };
+		D0922029919F586209A824E5 /* ToDeleteReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19359ADA34E6BB7ACF51DAEE /* ToDeleteReviewView.swift */; };
+		D57DBA81076274D7C9A03909 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 151039529E7442F7E9312DF0 /* AppGroup.swift */; };
+		E7A27DA0405CFB048E9E5304 /* TestAlbumWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D031470509F8CF1C52EF805F /* TestAlbumWidget.swift */; };
+		ECE79B494E203024CEB057C8 /* ThumbnailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DB788E2C6C6A83C7364260F /* ThumbnailCache.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		5855C845EB1ABFAFA9E9F830 /* PBXContainerItemProxy */ = {
+		DA6DB35E26A2955010A1AA7A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 70E1BE34167376680437821D /* Project object */;
+			containerPortal = C83D99D3BEC2F24EBFE4340B /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 7366B545BC8C8336FB0E4929;
+			remoteGlobalIDString = C7BAC38F167A6F2A08724827;
 			remoteInfo = PhotoShuffleWidget;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		839C9D29C08A4697922EB293 /* Embed Foundation Extensions */ = {
+		6609B6A25A363527C00DB99C /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				1222014E656363BDECD36F9A /* PhotoShuffleWidget.appex in Embed Foundation Extensions */,
+				A9806F47751397215DACF66B /* PhotoShuffleWidget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -72,54 +72,54 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		07503AC3D1BB4C9B49C608A9 /* PhotoShuffle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PhotoShuffle.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		09E2A926D6D4E10DBE19CF54 /* CropRotateView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CropRotateView.swift; sourceTree = "<group>"; };
-		1E06F0B0853AD2744E0A79EE /* AssetImage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AssetImage.swift; sourceTree = "<group>"; };
-		1EC764A598D875C7C44178F3 /* PhotoShuffle.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PhotoShuffle.entitlements; sourceTree = "<group>"; };
-		2A18C94620566F25781A5A11 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		2D9AFAA9E99559ED103E40D9 /* WidgetConfiguration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetConfiguration.swift; sourceTree = "<group>"; };
-		31E40312A3D757124185563A /* AppModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
-		3380B0B815057BF9102A147F /* ShuffleBuilder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShuffleBuilder.swift; sourceTree = "<group>"; };
-		3A46366809DD9DA9E8358E42 /* RootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
-		45DFE2589F19B5117F0523D9 /* PhotoShuffleWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PhotoShuffleWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		4D97DA9112EDC719AA7918FB /* PhotoInfo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoInfo.swift; sourceTree = "<group>"; };
-		5EEE25407521BEDF4508967C /* WelcomeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
-		73CF1827DBB7537A9D8DF57D /* StatsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
-		765E2B32C9BBC005A3F627EC /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		779CCA9BF7899A4235368E46 /* ShuffleRange.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShuffleRange.swift; sourceTree = "<group>"; };
-		A0C05D4C14FC5F943C372AA8 /* ShuffleWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShuffleWidget.swift; sourceTree = "<group>"; };
-		A6CA0A17B3B879137182831F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A817CE93F10FBE263719DFE7 /* ToDeleteReviewView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToDeleteReviewView.swift; sourceTree = "<group>"; };
-		B56023778C5B2B00E7BE0A11 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		C1341F58BEC0B571001DEF8F /* ZoomableImage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ZoomableImage.swift; sourceTree = "<group>"; };
-		C2C491A704935B9E6CA423C7 /* RangeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RangeView.swift; sourceTree = "<group>"; };
-		C3568FA7EABA3309B483F4C2 /* TipsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TipsView.swift; sourceTree = "<group>"; };
-		C5A20DDB1A47FC8B681DD87A /* Stats.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Stats.swift; sourceTree = "<group>"; };
-		CB63562E6D3F1DC07F3622E8 /* AppGroup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
-		D4E4B2D8AA6E5382A2D4FFB7 /* PhotoShuffleWidgetBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoShuffleWidgetBundle.swift; sourceTree = "<group>"; };
-		D6AC2902F29A1974499CEBB0 /* AddToAlbum.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AddToAlbum.swift; sourceTree = "<group>"; };
-		D707A371C17581FF6A1E9E9C /* CloseAppButton.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CloseAppButton.swift; sourceTree = "<group>"; };
-		D71DE148E12E48B353338AFB /* TestAlbumWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TestAlbumWidget.swift; sourceTree = "<group>"; };
-		D8D39D9A67773E5468A35AAE /* ShuffleStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShuffleStore.swift; sourceTree = "<group>"; };
-		DADB1BB5B142E8A2803DBA6F /* ScreenshotSweepView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenshotSweepView.swift; sourceTree = "<group>"; };
-		DEEC7028EC2B49B6AF4AE7B4 /* PhotoShuffleApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoShuffleApp.swift; sourceTree = "<group>"; };
-		E038F5B0E1443101E693DBF5 /* PhotoDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoDetailView.swift; sourceTree = "<group>"; };
-		E1A961934F70402E6E4E317D /* PhotoIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoIntents.swift; sourceTree = "<group>"; };
-		E25850A51194A2B573872DC4 /* PhotoShuffleWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PhotoShuffleWidget.entitlements; sourceTree = "<group>"; };
-		E40A9234C81CBEE342777162 /* PhotoLibrary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoLibrary.swift; sourceTree = "<group>"; };
-		EF699DF4DB3442CA944270D2 /* ThumbnailCache.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThumbnailCache.swift; sourceTree = "<group>"; };
-		F4DC3FCD89C13291E1755008 /* AlbumSetupView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlbumSetupView.swift; sourceTree = "<group>"; };
+		151039529E7442F7E9312DF0 /* AppGroup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
+		19359ADA34E6BB7ACF51DAEE /* ToDeleteReviewView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToDeleteReviewView.swift; sourceTree = "<group>"; };
+		203BEA49F1A478053C0A691C /* TipsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TipsView.swift; sourceTree = "<group>"; };
+		2D41F0A2C44B5F05D40091E3 /* RangeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RangeView.swift; sourceTree = "<group>"; };
+		34605322381F1C94DC0F60CA /* AlbumSetupView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlbumSetupView.swift; sourceTree = "<group>"; };
+		3F490293F0D4B22A9EAFFE06 /* PhotoIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoIntents.swift; sourceTree = "<group>"; };
+		4DB788E2C6C6A83C7364260F /* ThumbnailCache.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ThumbnailCache.swift; sourceTree = "<group>"; };
+		51F6FA33999B09ED02F1F8C6 /* ShuffleStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShuffleStore.swift; sourceTree = "<group>"; };
+		5B98526C3DC6E4F71D87D5F5 /* AddToAlbum.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AddToAlbum.swift; sourceTree = "<group>"; };
+		6912D842182FDBC49E79EEEA /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		6CA248EBA6B84B087CCF2BC9 /* PhotoShuffleWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PhotoShuffleWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		6D4FE75DAA6EC4E50DEBC37B /* PhotoLibrary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoLibrary.swift; sourceTree = "<group>"; };
+		73D29BC03284C0EAE3B83E42 /* ScreenshotSweepView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenshotSweepView.swift; sourceTree = "<group>"; };
+		7E9BD9F805563E06D2457419 /* PhotoShuffle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PhotoShuffle.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7FAD4697A0CA35F180E6719C /* StatsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		81DF4332315777A1A9982827 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		82842A843ACF3CF55143E5BF /* RootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		842289747E5203F31CB36476 /* Stats.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Stats.swift; sourceTree = "<group>"; };
+		925E92C87A855169A2D40914 /* ZoomableImage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ZoomableImage.swift; sourceTree = "<group>"; };
+		96203C7F475C6C1FCADFD616 /* WidgetConfiguration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetConfiguration.swift; sourceTree = "<group>"; };
+		98408DF4DB2B1FAEAC79FD14 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		9A509E541A444DA5F050A8FE /* PhotoShuffleWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PhotoShuffleWidget.entitlements; sourceTree = "<group>"; };
+		9E371FEB3AD298A6E6EEFDB8 /* ShuffleWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShuffleWidget.swift; sourceTree = "<group>"; };
+		A07F0DACA1AFBB1C74039AFF /* AppModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		A1C5E5266D5AB73442C45440 /* PhotoShuffle.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PhotoShuffle.entitlements; sourceTree = "<group>"; };
+		A4AE36B746A484124AF0B9F9 /* CropRotateView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CropRotateView.swift; sourceTree = "<group>"; };
+		B264E13B256CAA27BB47A348 /* ShuffleRange.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShuffleRange.swift; sourceTree = "<group>"; };
+		BD9689496F4155FBC4737AED /* WelcomeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		C8B5EEA93DD06F60A3C0F2AC /* CloseAppButton.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CloseAppButton.swift; sourceTree = "<group>"; };
+		D031470509F8CF1C52EF805F /* TestAlbumWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TestAlbumWidget.swift; sourceTree = "<group>"; };
+		E0D53074708FE73F9B131264 /* PhotoShuffleWidgetBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoShuffleWidgetBundle.swift; sourceTree = "<group>"; };
+		E2C3BAD68C1FC7FC0643DBA4 /* ShuffleBuilder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShuffleBuilder.swift; sourceTree = "<group>"; };
+		E4CE6ECE0741D8C0B6D11544 /* PhotoInfo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoInfo.swift; sourceTree = "<group>"; };
+		EA154E979554E43188A61737 /* PhotoDetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoDetailView.swift; sourceTree = "<group>"; };
+		ED47973DCB6BD8BA9DE045B4 /* AssetImage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AssetImage.swift; sourceTree = "<group>"; };
+		EF85D7C7EE3A1932718A8EDC /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F4687B80AEA4B7222E1B0F8F /* PhotoShuffleApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoShuffleApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		6882FB53D03D7370630809E7 /* Frameworks */ = {
+		22FDC62E00CA3D5DAB35CD7E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		9579104DE37924F59D66E1D9 /* Frameworks */ = {
+		FDED98A827ABE0F9930D38FC /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -129,138 +129,119 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		258E966B0E5EC543D2C641CA /* Widget */ = {
+		1F408E8DD2EF2740353FB7A7 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				D4E4B2D8AA6E5382A2D4FFB7 /* PhotoShuffleWidgetBundle.swift */,
-				A0C05D4C14FC5F943C372AA8 /* ShuffleWidget.swift */,
-				D71DE148E12E48B353338AFB /* TestAlbumWidget.swift */,
-				2D9AFAA9E99559ED103E40D9 /* WidgetConfiguration.swift */,
-				A6CA0A17B3B879137182831F /* Info.plist */,
-				E25850A51194A2B573872DC4 /* PhotoShuffleWidget.entitlements */,
-			);
-			name = Widget;
-			path = Widget;
-			sourceTree = "<group>";
-		};
-		348D26227A08FD84CC4E24DD = {
-			isa = PBXGroup;
-			children = (
-				99001365722F0EC851E428DA /* Products */,
-				50AB07A6F21AF003FE671377 /* Frameworks */,
-				EB32569911D0E96ED1A644A6 /* Shared */,
-				A8F517955514E85AB99BF972 /* App */,
-				258E966B0E5EC543D2C641CA /* Widget */,
-			);
-			sourceTree = "<group>";
-		};
-		50AB07A6F21AF003FE671377 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				86145E9B5C0C9FCDFF1E50BD /* iOS */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		86145E9B5C0C9FCDFF1E50BD /* iOS */ = {
-			isa = PBXGroup;
-			children = (
-				2A18C94620566F25781A5A11 /* Foundation.framework */,
-			);
-			name = iOS;
-			sourceTree = "<group>";
-		};
-		8E44E1DF9A6AB1C04F101D77 /* Views */ = {
-			isa = PBXGroup;
-			children = (
-				D6AC2902F29A1974499CEBB0 /* AddToAlbum.swift */,
-				F4DC3FCD89C13291E1755008 /* AlbumSetupView.swift */,
-				1E06F0B0853AD2744E0A79EE /* AssetImage.swift */,
-				D707A371C17581FF6A1E9E9C /* CloseAppButton.swift */,
-				09E2A926D6D4E10DBE19CF54 /* CropRotateView.swift */,
-				E038F5B0E1443101E693DBF5 /* PhotoDetailView.swift */,
-				4D97DA9112EDC719AA7918FB /* PhotoInfo.swift */,
-				C2C491A704935B9E6CA423C7 /* RangeView.swift */,
-				3A46366809DD9DA9E8358E42 /* RootView.swift */,
-				DADB1BB5B142E8A2803DBA6F /* ScreenshotSweepView.swift */,
-				73CF1827DBB7537A9D8DF57D /* StatsView.swift */,
-				C3568FA7EABA3309B483F4C2 /* TipsView.swift */,
-				A817CE93F10FBE263719DFE7 /* ToDeleteReviewView.swift */,
-				5EEE25407521BEDF4508967C /* WelcomeView.swift */,
-				C1341F58BEC0B571001DEF8F /* ZoomableImage.swift */,
-			);
-			name = Views;
-			path = Views;
-			sourceTree = "<group>";
-		};
-		99001365722F0EC851E428DA /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				07503AC3D1BB4C9B49C608A9 /* PhotoShuffle.app */,
-				45DFE2589F19B5117F0523D9 /* PhotoShuffleWidget.appex */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		A8F517955514E85AB99BF972 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				8E44E1DF9A6AB1C04F101D77 /* Views */,
-				31E40312A3D757124185563A /* AppModel.swift */,
-				DEEC7028EC2B49B6AF4AE7B4 /* PhotoShuffleApp.swift */,
-				3380B0B815057BF9102A147F /* ShuffleBuilder.swift */,
-				B56023778C5B2B00E7BE0A11 /* Assets.xcassets */,
-				765E2B32C9BBC005A3F627EC /* Info.plist */,
-				1EC764A598D875C7C44178F3 /* PhotoShuffle.entitlements */,
-			);
-			name = App;
-			path = App;
-			sourceTree = "<group>";
-		};
-		EB32569911D0E96ED1A644A6 /* Shared */ = {
-			isa = PBXGroup;
-			children = (
-				CB63562E6D3F1DC07F3622E8 /* AppGroup.swift */,
-				E1A961934F70402E6E4E317D /* PhotoIntents.swift */,
-				E40A9234C81CBEE342777162 /* PhotoLibrary.swift */,
-				779CCA9BF7899A4235368E46 /* ShuffleRange.swift */,
-				D8D39D9A67773E5468A35AAE /* ShuffleStore.swift */,
-				C5A20DDB1A47FC8B681DD87A /* Stats.swift */,
-				EF699DF4DB3442CA944270D2 /* ThumbnailCache.swift */,
+				151039529E7442F7E9312DF0 /* AppGroup.swift */,
+				3F490293F0D4B22A9EAFFE06 /* PhotoIntents.swift */,
+				6D4FE75DAA6EC4E50DEBC37B /* PhotoLibrary.swift */,
+				B264E13B256CAA27BB47A348 /* ShuffleRange.swift */,
+				51F6FA33999B09ED02F1F8C6 /* ShuffleStore.swift */,
+				842289747E5203F31CB36476 /* Stats.swift */,
+				4DB788E2C6C6A83C7364260F /* ThumbnailCache.swift */,
 			);
 			name = Shared;
 			path = Shared;
 			sourceTree = "<group>";
 		};
+		23DFAB507EE5DD14BBEE50AE /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				5799F8CD840BB7F57537A5DD /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		5799F8CD840BB7F57537A5DD /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				98408DF4DB2B1FAEAC79FD14 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		9B85E5122E47F2F4901549F7 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				5B98526C3DC6E4F71D87D5F5 /* AddToAlbum.swift */,
+				34605322381F1C94DC0F60CA /* AlbumSetupView.swift */,
+				ED47973DCB6BD8BA9DE045B4 /* AssetImage.swift */,
+				C8B5EEA93DD06F60A3C0F2AC /* CloseAppButton.swift */,
+				A4AE36B746A484124AF0B9F9 /* CropRotateView.swift */,
+				EA154E979554E43188A61737 /* PhotoDetailView.swift */,
+				E4CE6ECE0741D8C0B6D11544 /* PhotoInfo.swift */,
+				2D41F0A2C44B5F05D40091E3 /* RangeView.swift */,
+				82842A843ACF3CF55143E5BF /* RootView.swift */,
+				73D29BC03284C0EAE3B83E42 /* ScreenshotSweepView.swift */,
+				7FAD4697A0CA35F180E6719C /* StatsView.swift */,
+				203BEA49F1A478053C0A691C /* TipsView.swift */,
+				19359ADA34E6BB7ACF51DAEE /* ToDeleteReviewView.swift */,
+				BD9689496F4155FBC4737AED /* WelcomeView.swift */,
+				925E92C87A855169A2D40914 /* ZoomableImage.swift */,
+			);
+			name = Views;
+			path = Views;
+			sourceTree = "<group>";
+		};
+		9C30DEFD05D90E452EFC5333 = {
+			isa = PBXGroup;
+			children = (
+				DFF19CEEEF0E2B88559953D5 /* Products */,
+				23DFAB507EE5DD14BBEE50AE /* Frameworks */,
+				1F408E8DD2EF2740353FB7A7 /* Shared */,
+				F90A90693097F65D2A29B2C3 /* App */,
+				C4F3637F5878C42D0574A443 /* Widget */,
+			);
+			sourceTree = "<group>";
+		};
+		C4F3637F5878C42D0574A443 /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				E0D53074708FE73F9B131264 /* PhotoShuffleWidgetBundle.swift */,
+				9E371FEB3AD298A6E6EEFDB8 /* ShuffleWidget.swift */,
+				D031470509F8CF1C52EF805F /* TestAlbumWidget.swift */,
+				96203C7F475C6C1FCADFD616 /* WidgetConfiguration.swift */,
+				6912D842182FDBC49E79EEEA /* Info.plist */,
+				9A509E541A444DA5F050A8FE /* PhotoShuffleWidget.entitlements */,
+			);
+			name = Widget;
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		DFF19CEEEF0E2B88559953D5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7E9BD9F805563E06D2457419 /* PhotoShuffle.app */,
+				6CA248EBA6B84B087CCF2BC9 /* PhotoShuffleWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F90A90693097F65D2A29B2C3 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				9B85E5122E47F2F4901549F7 /* Views */,
+				A07F0DACA1AFBB1C74039AFF /* AppModel.swift */,
+				F4687B80AEA4B7222E1B0F8F /* PhotoShuffleApp.swift */,
+				E2C3BAD68C1FC7FC0643DBA4 /* ShuffleBuilder.swift */,
+				EF85D7C7EE3A1932718A8EDC /* Assets.xcassets */,
+				81DF4332315777A1A9982827 /* Info.plist */,
+				A1C5E5266D5AB73442C45440 /* PhotoShuffle.entitlements */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		2161D3EB6A1F632457850EC6 /* PhotoShuffle */ = {
+		C7BAC38F167A6F2A08724827 /* PhotoShuffleWidget */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = FD5534CA680CE8E02F1DFCC6 /* Build configuration list for PBXNativeTarget "PhotoShuffle" */;
+			buildConfigurationList = 762563588E035BFF00DE6ECC /* Build configuration list for PBXNativeTarget "PhotoShuffleWidget" */;
 			buildPhases = (
-				1897B37DF322E37172DB49A5 /* Sources */,
-				9579104DE37924F59D66E1D9 /* Frameworks */,
-				052D74B55FA812FA21130B03 /* Resources */,
-				839C9D29C08A4697922EB293 /* Embed Foundation Extensions */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				61E388619D33B8288F164F3D /* PBXTargetDependency */,
-			);
-			name = PhotoShuffle;
-			productName = PhotoShuffle;
-			productReference = 07503AC3D1BB4C9B49C608A9 /* PhotoShuffle.app */;
-			productType = "com.apple.product-type.application";
-		};
-		7366B545BC8C8336FB0E4929 /* PhotoShuffleWidget */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = D756D86D978314CE346BB95E /* Build configuration list for PBXNativeTarget "PhotoShuffleWidget" */;
-			buildPhases = (
-				20834EA7283EEAB19278C0BA /* Sources */,
-				6882FB53D03D7370630809E7 /* Frameworks */,
-				D373358AD8259AC308D92C2C /* Resources */,
+				F1B1C3B80DBE3C0F8B123CAD /* Sources */,
+				22FDC62E00CA3D5DAB35CD7E /* Frameworks */,
+				4337359F510CB6AA73B50E0D /* Resources */,
 			);
 			buildRules = (
 			);
@@ -268,27 +249,46 @@
 			);
 			name = PhotoShuffleWidget;
 			productName = PhotoShuffleWidget;
-			productReference = 45DFE2589F19B5117F0523D9 /* PhotoShuffleWidget.appex */;
+			productReference = 6CA248EBA6B84B087CCF2BC9 /* PhotoShuffleWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
+		};
+		C9A97288D43B868409404235 /* PhotoShuffle */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 540C4CB8D9E2AC36CBA7D5D4 /* Build configuration list for PBXNativeTarget "PhotoShuffle" */;
+			buildPhases = (
+				7DB710FC68E85F8DCF103F6F /* Sources */,
+				FDED98A827ABE0F9930D38FC /* Frameworks */,
+				1534C43F333304EC62C75795 /* Resources */,
+				6609B6A25A363527C00DB99C /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A5BAD8667CE25C0F772A4D02 /* PBXTargetDependency */,
+			);
+			name = PhotoShuffle;
+			productName = PhotoShuffle;
+			productReference = 7E9BD9F805563E06D2457419 /* PhotoShuffle.app */;
+			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		70E1BE34167376680437821D /* Project object */ = {
+		C83D99D3BEC2F24EBFE4340B /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					2161D3EB6A1F632457850EC6 = {
+					C7BAC38F167A6F2A08724827 = {
 						CreatedOnToolsVersion = 16.0;
 					};
-					7366B545BC8C8336FB0E4929 = {
+					C9A97288D43B868409404235 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
 			};
-			buildConfigurationList = FE8B0551FEDBE8C58DFABEFD /* Build configuration list for PBXProject "PhotoShuffle" */;
+			buildConfigurationList = 14559AFEF8BDC8621E60F8D3 /* Build configuration list for PBXProject "PhotoShuffle" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -296,29 +296,29 @@
 				en,
 				Base,
 			);
-			mainGroup = 348D26227A08FD84CC4E24DD;
+			mainGroup = 9C30DEFD05D90E452EFC5333;
 			minimizedProjectReferenceProxies = 0;
 			preferredProjectObjectVersion = 100;
-			productRefGroup = 99001365722F0EC851E428DA /* Products */;
+			productRefGroup = DFF19CEEEF0E2B88559953D5 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				2161D3EB6A1F632457850EC6 /* PhotoShuffle */,
-				7366B545BC8C8336FB0E4929 /* PhotoShuffleWidget */,
+				C9A97288D43B868409404235 /* PhotoShuffle */,
+				C7BAC38F167A6F2A08724827 /* PhotoShuffleWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		052D74B55FA812FA21130B03 /* Resources */ = {
+		1534C43F333304EC62C75795 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C87C874B050EA55E3D334203 /* Assets.xcassets in Resources */,
+				4C87ECE97118D325EE1EE287 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		D373358AD8259AC308D92C2C /* Resources */ = {
+		4337359F510CB6AA73B50E0D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -328,104 +328,69 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		1897B37DF322E37172DB49A5 /* Sources */ = {
+		7DB710FC68E85F8DCF103F6F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E123CF1F35C536745FEA288D /* AppGroup.swift in Sources */,
-				89AC0263449C1797F63468A2 /* PhotoIntents.swift in Sources */,
-				5D879B016854AD7F6FC50097 /* PhotoLibrary.swift in Sources */,
-				EAAC5AE7326443D6C315E027 /* ShuffleRange.swift in Sources */,
-				857980BB4A97CB3826CAD986 /* ShuffleStore.swift in Sources */,
-				1B038029EE45BDAAA613FC52 /* Stats.swift in Sources */,
-				D08C65AF95C2490B83C9934E /* ThumbnailCache.swift in Sources */,
-				E912A4A1EF75C0FE97D0A664 /* AppModel.swift in Sources */,
-				C2C5C5B0B91FE9E463EB4FA0 /* PhotoShuffleApp.swift in Sources */,
-				AE7E189F4CABE3983DF86203 /* ShuffleBuilder.swift in Sources */,
-				81A000B1A871A79381AF7E4E /* AddToAlbum.swift in Sources */,
-				1BF214574C8A3489C1C2AC9C /* AlbumSetupView.swift in Sources */,
-				FE8A95B0B6A831C010B4BDD7 /* AssetImage.swift in Sources */,
-				61B2717ECA7A81EDA7FA63B1 /* CloseAppButton.swift in Sources */,
-				8AFE1A2F7B11B83D0882EB93 /* CropRotateView.swift in Sources */,
-				24DF9614B419D0F6FCCFA837 /* PhotoDetailView.swift in Sources */,
-				471EBF427A88FEBC82828C30 /* PhotoInfo.swift in Sources */,
-				9167007D00348A372B675498 /* RangeView.swift in Sources */,
-				6C65F53D77236B97C8F27FAB /* RootView.swift in Sources */,
-				F5271D2E95507B30866E9A4F /* ScreenshotSweepView.swift in Sources */,
-				34E338C986E8DE2620F4F417 /* StatsView.swift in Sources */,
-				4EEA9C77DF83DF1DBBC1FC2F /* TipsView.swift in Sources */,
-				BDEC612B3AA243D480C3F22E /* ToDeleteReviewView.swift in Sources */,
-				F93FAD6A0F1056CC454BB1F1 /* WelcomeView.swift in Sources */,
-				250B5440378BA6C1C003DF6A /* ZoomableImage.swift in Sources */,
+				D57DBA81076274D7C9A03909 /* AppGroup.swift in Sources */,
+				9E47EECE0A0A2029F0DE93E6 /* PhotoIntents.swift in Sources */,
+				930B602A1207AE82FB1557A3 /* PhotoLibrary.swift in Sources */,
+				4AF645216CAE6985B6AFF4B1 /* ShuffleRange.swift in Sources */,
+				6129775258AE6D236152928F /* ShuffleStore.swift in Sources */,
+				08F23F29DFD56E2F3B828719 /* Stats.swift in Sources */,
+				3CCC140208CB6EBA8F6DBF63 /* ThumbnailCache.swift in Sources */,
+				9D258689D35BF490B91BFC7D /* AppModel.swift in Sources */,
+				606BEF399AA1BA5B8A3B47DA /* PhotoShuffleApp.swift in Sources */,
+				880B9C423320175EB2422995 /* ShuffleBuilder.swift in Sources */,
+				C189F8F0B79FE2F1AC6DD2CA /* AddToAlbum.swift in Sources */,
+				ACEE559BC5FF0CD0CA26722E /* AlbumSetupView.swift in Sources */,
+				B92656D74B5F63045D447603 /* AssetImage.swift in Sources */,
+				370416072314C236DD0406BC /* CloseAppButton.swift in Sources */,
+				4023BC51E5AA754DF7396292 /* CropRotateView.swift in Sources */,
+				1C03956D600E6E32AE4A40B7 /* PhotoDetailView.swift in Sources */,
+				2E7D78E01C87418D1B719401 /* PhotoInfo.swift in Sources */,
+				ABB28214770E78D55E474527 /* RangeView.swift in Sources */,
+				50F764569530774E07ED5031 /* RootView.swift in Sources */,
+				6C8D5B51C07FD46DA0F9A7AF /* ScreenshotSweepView.swift in Sources */,
+				A1B85B6BCB346CA832F34B18 /* StatsView.swift in Sources */,
+				49445EAC76BDEFFFB015B2C7 /* TipsView.swift in Sources */,
+				D0922029919F586209A824E5 /* ToDeleteReviewView.swift in Sources */,
+				3BD4227822F513A827A9DE15 /* WelcomeView.swift in Sources */,
+				9E2639AE17ACEEB743FADD8F /* ZoomableImage.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		20834EA7283EEAB19278C0BA /* Sources */ = {
+		F1B1C3B80DBE3C0F8B123CAD /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FC76EAA6B818EE9D575B3363 /* AppGroup.swift in Sources */,
-				1196CD9F4A961F7B4ECB8A0A /* PhotoIntents.swift in Sources */,
-				35D4B56A54F4699AF6040139 /* PhotoLibrary.swift in Sources */,
-				F6A9B69CA8628C7F4015E946 /* ShuffleRange.swift in Sources */,
-				E7EE25D9D118C301F69A15DF /* ShuffleStore.swift in Sources */,
-				9E3B726644ADACBFEBA30856 /* Stats.swift in Sources */,
-				630E1E9E9424052B44E3F641 /* ThumbnailCache.swift in Sources */,
-				4235799DBD7A28D870485DF5 /* PhotoShuffleWidgetBundle.swift in Sources */,
-				DFC9E5589AA9A75D91C4B6BF /* ShuffleWidget.swift in Sources */,
-				65DBE1639EB94F56208EB3F7 /* TestAlbumWidget.swift in Sources */,
-				3DB28CE9C8588A65D08DB2A8 /* WidgetConfiguration.swift in Sources */,
+				976A5AB6A680A550C93FB9AB /* AppGroup.swift in Sources */,
+				4F3AFBFCFC419B44D8F6BB51 /* PhotoIntents.swift in Sources */,
+				1F44A43AFB50FEA480A6B40A /* PhotoLibrary.swift in Sources */,
+				0CB8555CD46D98D2DDF91D2A /* ShuffleRange.swift in Sources */,
+				440D71BC7FE50F2840F1231D /* ShuffleStore.swift in Sources */,
+				1D4EDB93ECC02C4F4D2B355F /* Stats.swift in Sources */,
+				ECE79B494E203024CEB057C8 /* ThumbnailCache.swift in Sources */,
+				C16EA7A0049816563137968B /* PhotoShuffleWidgetBundle.swift in Sources */,
+				99A351EE12767B45FCE20F34 /* ShuffleWidget.swift in Sources */,
+				E7A27DA0405CFB048E9E5304 /* TestAlbumWidget.swift in Sources */,
+				335C761D4C9CEACCDC115593 /* WidgetConfiguration.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		61E388619D33B8288F164F3D /* PBXTargetDependency */ = {
+		A5BAD8667CE25C0F772A4D02 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = PhotoShuffleWidget;
-			target = 7366B545BC8C8336FB0E4929 /* PhotoShuffleWidget */;
-			targetProxy = 5855C845EB1ABFAFA9E9F830 /* PBXContainerItemProxy */;
+			target = C7BAC38F167A6F2A08724827 /* PhotoShuffleWidget */;
+			targetProxy = DA6DB35E26A2955010A1AA7A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		6921142901286A7406E39E82 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = App/PhotoShuffle.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = App/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Photo Shuffle";
-				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Photo Shuffle shows your photos in its widget and lets you favourite them, add them to albums, and mark them for deletion.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).photoshuffle";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "$(APP_PROFILE_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		7A3553D9B2F41FD9CA081F4E /* Debug */ = {
+		048B06A8F8CA4D01A87CDA50 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
@@ -443,15 +408,17 @@
 				MARKETING_VERSION = 0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).photoshuffle.widgetext";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(WIDGET_PROFILE_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
 			};
-			name = Debug;
+			name = Release;
 		};
-		8A15853C19580E37D4618C0F /* Release */ = {
+		086186AC83EFA8E1B9F355D7 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -508,35 +475,7 @@
 			};
 			name = Release;
 		};
-		CC262D4447DEDD7C003913D0 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = Widget/PhotoShuffleWidget.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Widget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Photo Shuffle Widget";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Photo Shuffle shows your photos in its widget and lets you favourite them, add them to albums, and mark them for deletion.";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).photoshuffle.widgetext";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "$(WIDGET_PROFILE_NAME)";
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		D1CD2ACB7864C704E4C50DC2 /* Debug */ = {
+		8E9419978F3101CDD756B59B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -569,7 +508,7 @@
 			};
 			name = Debug;
 		};
-		D66E0959BBB7922E223D1F33 /* Debug */ = {
+		9A0A5B3FE21281C054E96BBD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -633,37 +572,98 @@
 			};
 			name = Debug;
 		};
+		EB380C2244D112667F859E3E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = App/PhotoShuffle.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Shuffle";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Photo Shuffle shows your photos in its widget and lets you favourite them, add them to albums, and mark them for deletion.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).photoshuffle";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "$(APP_PROFILE_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F27ED1A3E9132ADE4543F31D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Widget/PhotoShuffleWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Widget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Shuffle Widget";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Photo Shuffle shows your photos in its widget and lets you favourite them, add them to albums, and mark them for deletion.";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).photoshuffle.widgetext";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		D756D86D978314CE346BB95E /* Build configuration list for PBXNativeTarget "PhotoShuffleWidget" */ = {
+		14559AFEF8BDC8621E60F8D3 /* Build configuration list for PBXProject "PhotoShuffle" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				CC262D4447DEDD7C003913D0 /* Release */,
-				7A3553D9B2F41FD9CA081F4E /* Debug */,
+				9A0A5B3FE21281C054E96BBD /* Debug */,
+				086186AC83EFA8E1B9F355D7 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		FD5534CA680CE8E02F1DFCC6 /* Build configuration list for PBXNativeTarget "PhotoShuffle" */ = {
+		540C4CB8D9E2AC36CBA7D5D4 /* Build configuration list for PBXNativeTarget "PhotoShuffle" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				6921142901286A7406E39E82 /* Release */,
-				D1CD2ACB7864C704E4C50DC2 /* Debug */,
+				EB380C2244D112667F859E3E /* Release */,
+				8E9419978F3101CDD756B59B /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		FE8B0551FEDBE8C58DFABEFD /* Build configuration list for PBXProject "PhotoShuffle" */ = {
+		762563588E035BFF00DE6ECC /* Build configuration list for PBXNativeTarget "PhotoShuffleWidget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				D66E0959BBB7922E223D1F33 /* Debug */,
-				8A15853C19580E37D4618C0F /* Release */,
+				048B06A8F8CA4D01A87CDA50 /* Release */,
+				F27ED1A3E9132ADE4543F31D /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 70E1BE34167376680437821D /* Project object */;
+	rootObject = C83D99D3BEC2F24EBFE4340B /* Project object */;
 }

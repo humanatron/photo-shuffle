@@ -79,6 +79,7 @@ enum ShuffleBuilder {
                 guard parts.month == today.month, parts.day == today.day,
                       parts.year != calendar.component(.year, from: now) else { return }
             }
+            if range.onDeviceOnly && !PhotoLibrary.isOnDevice(asset) { return }
             ids.append(asset.localIdentifier)
         }
         return ids

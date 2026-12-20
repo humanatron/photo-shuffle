@@ -46,6 +46,14 @@ struct RangeView: View {
                     if model.range.kind != .screenshots {
                         Toggle("Skip screenshots", isOn: $model.range.skipScreenshots)
                     }
+                    Toggle(isOn: $model.range.onDeviceOnly) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Only photos on this iPhone")
+                            Text("Skips photos stored only in iCloud, so everything loads instantly. Checking takes a few seconds when you reshuffle.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
 
                     Button {
                         Task { await model.rebuild() }

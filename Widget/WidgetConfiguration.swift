@@ -83,7 +83,8 @@ struct SlotQuery: EntityQuery {
     }
 
     func suggestedEntities() async throws -> [SlotEntity] {
-        let actions = WidgetAction.allCases.map(SlotEntity.forAction)
+        // "None" first, so hiding a button is easy to find.
+        let actions = ([.empty] + WidgetAction.allCases.filter { $0 != .empty }).map(SlotEntity.forAction)
         let albums = PhotoLibrary.userAlbums()
             .map { SlotEntity.album(id: $0.id, title: $0.title) }
         return actions + albums

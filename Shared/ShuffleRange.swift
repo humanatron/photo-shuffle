@@ -27,6 +27,12 @@ struct ShuffleRange: Codable, Equatable {
     var albumTitle: String?
     /// Optional so ranges saved by older versions still load.
     var skipScreenshotsSetting: Bool?
+    var onDeviceOnlySetting: Bool?
+    /// Only photos whose full picture is already stored on this iPhone (no iCloud download).
+    var onDeviceOnly: Bool {
+        get { onDeviceOnlySetting ?? false }
+        set { onDeviceOnlySetting = newValue }
+    }
     var skipScreenshots: Bool {
         get { skipScreenshotsSetting ?? false }
         set { skipScreenshotsSetting = newValue }
