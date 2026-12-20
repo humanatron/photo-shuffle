@@ -26,7 +26,7 @@ struct TipsView: View {
                     Row(symbol: "arrow.up.forward.app", text: "App opens this photo in Photo Shuffle. The gear there has settings and these tips.")
                 }
                 Section {
-                    Text("Choose which buttons show: Edit Widget and set any button to “Nothing” to remove it (for example, keep just three, or one). Or turn off “Show buttons” for just the photo and arrows; tapping the photo opens it.")
+                    Text("Choose which buttons show: press and hold the widget, tap Edit Widget, then tap a button and pick “None (hide this button)”. Keep three, one, or none. Or turn off “Show buttons on the photo” at the top for just the photo and arrows.")
                     Text("Use the arrows in the bottom corners for the next or previous photo. To make a photo tap go to the next photo instead, Edit Widget and turn off “Tap photo to open it in the app”.")
                     Text("Each button's icon and label can have its own colour, to tell albums apart: Edit Widget, then “Button colour”.")
                     Text("To clear out photos: tap the “To delete” button on photos you don't want (the app offers to make this album when you first open it). Later, open that album in Photos, select all and delete. You can swap in any album of your own.")

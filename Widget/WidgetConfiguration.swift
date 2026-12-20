@@ -18,7 +18,7 @@ enum WidgetAction: String, CaseIterable {
         case .openPhotos: return "Open the Photos app"
         case .sweep: return "Screenshot Sweep game"
         case .openApp: return "Open Photo Shuffle"
-        case .empty: return "Nothing"
+        case .empty: return "None (hide this button)"
         }
     }
 }
@@ -91,11 +91,13 @@ struct SlotQuery: EntityQuery {
 }
 
 /// The settings shown when you long-press the widget and choose Edit Widget.
-/// Small shows buttons 1 and 2, Medium 1 to 4, Large 1 to 6. Tapping the photo is always Next.
+/// Small shows buttons 1 and 2, Medium 1 to 4, Large 1 to 6. Set a button to "None" to remove it.
 struct ShuffleWidgetConfiguration: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Photo Shuffle"
-    static let description = IntentDescription("Tap the photo for the next one. Each button can be an action or one of your albums.")
+    static let description = IntentDescription("Each button can be an action or one of your albums. Set any button to None to hide it, or turn off Show buttons.")
 
+    // First in Edit Widget, so it's easy to find.
+    @Parameter(title: "Show buttons on the photo", default: true) var showButtons: Bool
     @Parameter(title: "Button 1") var slot1: SlotEntity?
     @Parameter(title: "Button 1 colour", default: .plain) var color1: ButtonColor
     @Parameter(title: "Button 2") var slot2: SlotEntity?
@@ -108,7 +110,6 @@ struct ShuffleWidgetConfiguration: WidgetConfigurationIntent {
     @Parameter(title: "Button 5 colour", default: .plain) var color5: ButtonColor
     @Parameter(title: "Button 6") var slot6: SlotEntity?
     @Parameter(title: "Button 6 colour", default: .plain) var color6: ButtonColor
-    @Parameter(title: "Show buttons", default: true) var showButtons: Bool
     @Parameter(title: "Photo fills the widget", default: true) var fillPhoto: Bool
     @Parameter(title: "Tap photo to open it in the app", default: true) var tapOpensApp: Bool
 
