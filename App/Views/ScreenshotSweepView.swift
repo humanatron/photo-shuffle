@@ -56,7 +56,7 @@ struct ScreenshotSweepView: View {
             .sensoryFeedback(.impact(weight: .light), trigger: haptic)
         }
         .onAppear {
-            ids = PhotoLibrary.screenshotIDs()
+            ids = SweepImages.order()
             // Start downloading the first batch while you read the rules.
             SweepImages.prefetch(ids, from: 0)
         }
@@ -73,6 +73,7 @@ struct ScreenshotSweepView: View {
                 .font(.title.bold())
                 .foregroundStyle(.white)
             VStack(alignment: .leading, spacing: 10) {
+                rule("shuffle", "Screenshots come in random order")
                 rule("arrow.left", "Swipe left to delete: 10 points")
                 rule("arrow.right", "Swipe right to keep: 1 point")
                 rule("bolt.fill", "Decide within 1.5 seconds to build a combo, up to x5")
@@ -263,7 +264,7 @@ struct ScreenshotSweepView: View {
     // MARK: Game logic
 
     private func start() {
-        ids = PhotoLibrary.screenshotIDs()
+        ids = SweepImages.order()
         readyID = nil
         index = 0
         decisions = []
@@ -279,7 +280,7 @@ struct ScreenshotSweepView: View {
 
     private func restart() {
         phase = .ready
-        ids = PhotoLibrary.screenshotIDs()
+        ids = SweepImages.order()
         SweepImages.prefetch(ids, from: 0)
     }
 
@@ -307,6 +308,7 @@ struct ScreenshotSweepView: View {
     }
 
     private func finishRound() {
+        SweepImages.markSeen(decisions.filter { !$0.deleted }.map(\.id))
         let selected = binned
         let assets = PHAsset.fetchAssets(withLocalIdentifiers: selected, options: nil)
         var bytes: Int64 = 0
@@ -354,6 +356,27 @@ enum SweepImages {
     }
 
     private static var cachedIDs: [String] = []
+    private static var shuffled: [String] = []
+
+    /// Screenshots in a random order that stays the same while the app is open (so preloading
+    /// matches what you see). Ones you already sorted move to the back, so each round starts fresh.
+    static func order() -> [String] {
+        let current = PhotoLibrary.screenshotIDs()
+        let existing = Set(current)
+        var list = shuffled.filter { existing.contains($0) }
+        let known = Set(list)
+        var new = current.filter { !known.contains($0) }
+        new.shuffle()
+        list.insert(contentsOf: new, at: 0)
+        shuffled = list
+        return list
+    }
+
+    /// Moves screenshots you've already decided on to the back of the line.
+    static func markSeen(_ ids: [String]) {
+        let seen = Set(ids)
+        shuffled = shuffled.filter { !seen.contains($0) } + shuffled.filter { seen.contains($0) }
+    }
 
     static func prefetch(_ ids: [String], from index: Int) {
         let upcoming = Array(ids.dropFirst(index).prefix(25))
