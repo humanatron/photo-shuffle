@@ -90,7 +90,9 @@ else:
     s, b = call("POST", "/v1/betaAppLocalizations",
                 {"data": {"type": "betaAppLocalizations", "attributes": {"locale": "en-US", **attrs},
                           "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
-ok(s, b, "beta app description")
+ok(s, b, f"beta app description (HTTP {s}, {'patched ' + loc['attributes']['locale'] if loc else 'created'})")
+s2, b2 = call("GET", f"/v1/betaAppLocalizations?filter[app]={app_id}")
+print("   localizations now:", [(x["id"][:8], x["attributes"]["locale"], bool(x["attributes"].get("feedbackEmail"))) for x in b2.get("data", [])])
 
 # "What to test" for this build.
 s, b = call("GET", f"/v1/builds/{build_id}/betaBuildLocalizations")
@@ -143,6 +145,7 @@ if MODE == "submit":
                                          "demoAccountRequired": False,
                                          "notes": "No sign-in. The app needs Photos access. Add the widget to try the buttons."}}})
     ok(s, b, "reviewer contact")
+    time.sleep(10)
     s, b = call("POST", "/v1/betaAppReviewSubmissions",
                 {"data": {"type": "betaAppReviewSubmissions",
                           "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
