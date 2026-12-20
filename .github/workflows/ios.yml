@@ -19,6 +19,13 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Use the newest Xcode on the runner
+        # Apple requires the iOS 27 SDK (Xcode 27) for uploads from April 2027. This picks it up
+        # automatically as soon as GitHub's Mac runners have it.
+        run: |
+          newest=$(ls -d /Applications/Xcode_2[7-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest"; fi
+          xcodebuild -version
       - name: Show Xcode version
         run: xcodebuild -version
       - name: Build (unsigned)
@@ -69,6 +76,13 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@v4
+      - name: Use the newest Xcode on the runner
+        # Apple requires the iOS 27 SDK (Xcode 27) for uploads from April 2027. This picks it up
+        # automatically as soon as GitHub's Mac runners have it.
+        run: |
+          newest=$(ls -d /Applications/Xcode_2[7-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest"; fi
+          xcodebuild -version
         if: steps.check.outputs.ready == 'true'
       - name: Install App Store Connect API key
         if: steps.check.outputs.ready == 'true'
