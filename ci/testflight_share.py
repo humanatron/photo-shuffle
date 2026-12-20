@@ -67,6 +67,17 @@ print(f"Using build {build['attributes']['version']}")
 
 # Tester-facing description and feedback email (app level).
 email = os.environ.get("CONTACT_EMAIL", "").strip()
+if not email:
+    # Use the developer account holder's email (the person who owns this app).
+    s, b = call("GET", "/v1/users?limit=50")
+    if s == 200:
+        holder = next((u for u in b["data"] if "ACCOUNT_HOLDER" in (u["attributes"].get("roles") or [])), None)
+        if holder:
+            email = holder["attributes"].get("username", "")
+            name, _, domain = email.partition("@")
+            print(f"Using account holder email {name[:2]}***@{domain}")
+    else:
+        print(f"Couldn't read the account email (HTTP {s})")
 s, b = call("GET", f"/v1/apps/{app_id}/betaAppLocalizations")
 loc = next((x for x in b.get("data", []) if x["attributes"]["locale"].startswith("en")), None)
 attrs = {"description": DESCRIPTION}
@@ -119,6 +130,8 @@ s, b = call("POST", f"/v1/betaGroups/{group['id']}/relationships/builds",
 ok(s, b, "add build to group")
 
 if MODE == "submit":
+    if not email:
+        print("No email available; can't submit."); sys.exit(1)
     first, last = os.environ.get("CONTACT_FIRST", "").strip(), os.environ.get("CONTACT_LAST", "").strip()
     phone = os.environ.get("CONTACT_PHONE", "").strip()
     s, b = call("GET", f"/v1/apps/{app_id}/betaAppReviewDetail")
