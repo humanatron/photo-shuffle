@@ -1,0 +1,143 @@
+"""Sets up external TestFlight sharing through the App Store Connect API.
+
+  prepare: makes the "Friends" group (public link on), adds the build, writes tester text.
+  submit:  also saves the reviewer contact and submits the build for Beta App Review.
+Never prints the key. Contact details come from workflow inputs.
+"""
+import json, os, sys, time, urllib.request, urllib.error
+import jwt
+
+MODE = os.environ.get("MODE", "prepare")
+BUILD = os.environ.get("BUILD_NUMBER", "").strip()
+BUNDLE_ID = os.environ.get("BUNDLE_ID", "com.humanatron.photoshuffle")
+GROUP = os.environ.get("GROUP_NAME", "Friends")
+key = open(sys.argv[1]).read()
+token = jwt.encode(
+    {"iss": os.environ["ASC_ISSUER_ID"].strip(), "iat": int(time.time()), "exp": int(time.time()) + 1100,
+     "aud": "appstoreconnect-v1"},
+    key, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"].strip(), "typ": "JWT"})
+
+DESCRIPTION = (
+    "Photo Shuffle puts a random photo from your library on your Home Screen and lets you sort it "
+    "without opening Photos: favourite it, add it to an album, mark it for deleting, or share it. "
+    "Tap the photo to open it full screen, swipe through photos from the same day, and play "
+    "Screenshot Sweep, a 60-second game for clearing out old screenshots.")
+WHATS_NEW = (
+    "Add the Photo Shuffle widget to your Home Screen (press and hold, tap Edit, then +). "
+    "Try the buttons, tap the photo to open it, and give Screenshot Sweep a go. "
+    "Nothing is deleted without Apple asking you first. Send feedback with a screenshot from TestFlight.")
+
+def call(method, path, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request("https://api.appstoreconnect.apple.com" + path, data=data, method=method,
+                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req) as r:
+            raw = r.read()
+            return r.status, (json.loads(raw) if raw else {})
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        return e.code, (json.loads(raw) if raw else {})
+
+def ok(status, body, what):
+    if status >= 300:
+        print(f"FAILED {what}: HTTP {status}")
+        for err in body.get("errors", []):
+            print("  ", err.get("code"), "-", err.get("title"), "-", err.get("detail"))
+        return False
+    print(f"OK {what}")
+    return True
+
+s, b = call("GET", f"/v1/apps?filter[bundleId]={BUNDLE_ID}")
+if not ok(s, b, "find app") or not b["data"]:
+    sys.exit(1)
+app_id = b["data"][0]["id"]
+
+s, b = call("GET", f"/v1/builds?filter[app]={app_id}&sort=-uploadedDate&limit=10")
+ok(s, b, "list builds")
+for item in b.get("data", []):
+    a = item["attributes"]
+    print(f"   build {a.get('version')} state={a.get('processingState')} expired={a.get('expired')}")
+builds = b.get("data", [])
+build = next((x for x in builds if x["attributes"]["version"] == BUILD), None) if BUILD else (builds[0] if builds else None)
+if not build:
+    print("Build not found"); sys.exit(1)
+build_id = build["id"]
+print(f"Using build {build['attributes']['version']}")
+
+# Tester-facing description and feedback email (app level).
+email = os.environ.get("CONTACT_EMAIL", "").strip()
+s, b = call("GET", f"/v1/apps/{app_id}/betaAppLocalizations")
+loc = next((x for x in b.get("data", []) if x["attributes"]["locale"].startswith("en")), None)
+attrs = {"description": DESCRIPTION}
+if email:
+    attrs["feedbackEmail"] = email
+if loc:
+    s, b = call("PATCH", f"/v1/betaAppLocalizations/{loc['id']}",
+                {"data": {"type": "betaAppLocalizations", "id": loc["id"], "attributes": attrs}})
+else:
+    s, b = call("POST", "/v1/betaAppLocalizations",
+                {"data": {"type": "betaAppLocalizations", "attributes": {"locale": "en-US", **attrs},
+                          "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
+ok(s, b, "beta app description")
+
+# "What to test" for this build.
+s, b = call("GET", f"/v1/builds/{build_id}/betaBuildLocalizations")
+bl = next((x for x in b.get("data", []) if x["attributes"]["locale"].startswith("en")), None)
+if bl:
+    s, b = call("PATCH", f"/v1/betaBuildLocalizations/{bl['id']}",
+                {"data": {"type": "betaBuildLocalizations", "id": bl["id"], "attributes": {"whatsNew": WHATS_NEW}}})
+else:
+    s, b = call("POST", "/v1/betaBuildLocalizations",
+                {"data": {"type": "betaBuildLocalizations", "attributes": {"locale": "en-US", "whatsNew": WHATS_NEW},
+                          "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
+ok(s, b, "what to test")
+
+# The external group with a public link.
+s, b = call("GET", f"/v1/betaGroups?filter[app]={app_id}&filter[name]={GROUP}")
+group = next((g for g in b.get("data", []) if g["attributes"]["name"] == GROUP), None)
+if not group:
+    s, b = call("POST", "/v1/betaGroups",
+                {"data": {"type": "betaGroups",
+                          "attributes": {"name": GROUP, "publicLinkEnabled": True, "publicLinkLimitEnabled": True,
+                                         "publicLinkLimit": 100, "feedbackEnabled": True},
+                          "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
+    if ok(s, b, f"create group {GROUP}"):
+        group = b["data"]
+else:
+    print(f"OK group {GROUP} already exists")
+    s, b = call("PATCH", f"/v1/betaGroups/{group['id']}",
+                {"data": {"type": "betaGroups", "id": group["id"],
+                          "attributes": {"publicLinkEnabled": True, "feedbackEnabled": True}}})
+    ok(s, b, "public link on")
+    if s < 300: group = b["data"]
+if not group:
+    sys.exit(1)
+
+s, b = call("POST", f"/v1/betaGroups/{group['id']}/relationships/builds",
+            {"data": [{"type": "builds", "id": build_id}]})
+ok(s, b, "add build to group")
+
+if MODE == "submit":
+    first, last = os.environ.get("CONTACT_FIRST", "").strip(), os.environ.get("CONTACT_LAST", "").strip()
+    phone = os.environ.get("CONTACT_PHONE", "").strip()
+    s, b = call("GET", f"/v1/apps/{app_id}/betaAppReviewDetail")
+    detail_id = b.get("data", {}).get("id")
+    s, b = call("PATCH", f"/v1/betaAppReviewDetails/{detail_id}",
+                {"data": {"type": "betaAppReviewDetails", "id": detail_id,
+                          "attributes": {"contactFirstName": first, "contactLastName": last,
+                                         "contactPhone": phone, "contactEmail": email,
+                                         "demoAccountRequired": False,
+                                         "notes": "No sign-in. The app needs Photos access. Add the widget to try the buttons."}}})
+    ok(s, b, "reviewer contact")
+    s, b = call("POST", "/v1/betaAppReviewSubmissions",
+                {"data": {"type": "betaAppReviewSubmissions",
+                          "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
+    if not ok(s, b, "submit for Beta App Review"):
+        sys.exit(1)
+
+s, b = call("GET", f"/v1/betaGroups/{group['id']}")
+a = b.get("data", {}).get("attributes", {})
+print(f"Group public link enabled={a.get('publicLinkEnabled')} link={a.get('publicLink')}")
+s, b = call("GET", f"/v1/builds/{build_id}/betaAppReviewSubmission")
+print("Review state:", b.get("data", {}).get("attributes", {}).get("betaReviewState") if s == 200 else f"none (HTTP {s})")

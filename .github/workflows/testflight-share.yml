@@ -1,0 +1,49 @@
+name: Share on TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "prepare or submit"
+        default: prepare
+      build:
+        description: "Build number (blank = newest)"
+        default: ""
+      first_name:
+        default: ""
+      last_name:
+        default: ""
+      phone:
+        default: ""
+      email:
+        default: ""
+
+jobs:
+  share:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: pip install pyjwt cryptography
+      - name: Set up the API key
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          body=$(printf '%s' "$ASC_KEY_P8" | tr -d '\r' | grep -v -- '-----' | tr -d ' \n\t')
+          {
+            echo "-----BEGIN PRIVATE KEY-----"
+            printf '%s\n' "$body" | fold -w 64
+            echo "-----END PRIVATE KEY-----"
+          } > "$RUNNER_TEMP/keys/key.p8"
+      - name: Share
+        env:
+          MODE: ${{ inputs.mode }}
+          BUILD_NUMBER: ${{ inputs.build }}
+          CONTACT_FIRST: ${{ inputs.first_name }}
+          CONTACT_LAST: ${{ inputs.last_name }}
+          CONTACT_PHONE: ${{ inputs.phone }}
+          CONTACT_EMAIL: ${{ inputs.email }}
+        run: python3 ci/testflight_share.py "$RUNNER_TEMP/keys/key.p8"
