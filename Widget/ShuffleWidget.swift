@@ -223,8 +223,9 @@ struct ShuffleWidgetView: View {
                 VStack(alignment: .trailing, spacing: 6) {
                     NavButton(direction: .next, entry: entry)
                     if !entry.slots.isEmpty {
+                        // One row for 1 or 2 buttons, two rows for 3 or 4.
                         ButtonGrid(slots: entry.slots, entry: entry, columns: 2, style: .overlay)
-                            .frame(width: 136, height: 98)
+                            .frame(width: 136, height: entry.slots.count > 2 ? 98 : 46)
                     }
                 }
             }
@@ -246,7 +247,7 @@ struct ShuffleWidgetView: View {
                 }
                 if !entry.slots.isEmpty {
                     ButtonGrid(slots: entry.slots, entry: entry, columns: 3, style: .overlay)
-                        .frame(height: 92)
+                        .frame(height: entry.slots.count > 3 ? 92 : 43)
                 }
             }
             .padding(10)
@@ -259,7 +260,7 @@ struct ShuffleWidgetView: View {
             TappablePhoto(entry: entry, cornerRadius: 16)
             ErrorBanner(message: entry.message)
             ButtonGrid(slots: entry.slots, entry: entry, columns: 3)
-                .frame(height: 96)
+                .frame(height: entry.slots.count > 3 ? 96 : 46)
         }
         .padding(12)
         .containerBackground(.background, for: .widget)

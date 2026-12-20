@@ -56,19 +56,24 @@ struct PhotoDetailView: View {
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
                 }
-                if toDeleteCount > 0 {
+                // Shortcuts under the photo (kept out of the top bar, where iOS hides their labels).
+                HStack(spacing: 8) {
                     Button {
-                        showReview = true
+                        showSweep = true
                     } label: {
-                        Label("\(toDeleteCount) in To delete · Review & empty", systemImage: "trash")
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(.red.opacity(0.85), in: Capsule())
-                            .foregroundStyle(.white)
+                        pill("Screenshot Sweep", "sparkles", .orange)
                     }
-                    .padding(.vertical, 6)
+                    .accessibilityLabel("Screenshot Sweep game")
+                    if toDeleteCount > 0 {
+                        Button {
+                            showReview = true
+                        } label: {
+                            pill("\(toDeleteCount) to delete · Review", "trash", .red)
+                        }
+                    }
                 }
+                .buttonStyle(.plain)
+                .padding(.vertical, 6)
                 if sameDay.count > 1 {
                     SameDayStrip(ids: sameDay, selected: $assetID)
                 }
@@ -90,20 +95,6 @@ struct PhotoDetailView: View {
                     }
                     .accessibilityLabel("Photo details")
                     .disabled(info == nil)
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showSweep = true
-                    } label: {
-                        Label("Sweep", systemImage: "sparkles")
-                            .labelStyle(.titleAndIcon)
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 10)
-                            .frame(height: 32)
-                            .background(.orange.opacity(0.85), in: Capsule())
-                    }
-                    .accessibilityLabel("Screenshot Sweep game")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -211,6 +202,16 @@ struct PhotoDetailView: View {
             }
             .task(id: assetID) { await load() }
         }
+    }
+
+    private func pill(_ title: String, _ symbol: String, _ color: Color) -> some View {
+        Label(title, systemImage: symbol)
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(color.opacity(0.85), in: Capsule())
+            .foregroundStyle(.white)
     }
 
     private func circleIcon(_ symbol: String) -> some View {
