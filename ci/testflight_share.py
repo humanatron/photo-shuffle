@@ -52,6 +52,8 @@ s, b = call("GET", f"/v1/apps?filter[bundleId]={BUNDLE_ID}")
 if not ok(s, b, "find app") or not b["data"]:
     sys.exit(1)
 app_id = b["data"][0]["id"]
+primary = b["data"][0]["attributes"].get("primaryLocale") or "en-US"
+print("Primary language:", primary)
 
 s, b = call("GET", f"/v1/builds?filter[app]={app_id}&sort=-uploadedDate&limit=10")
 ok(s, b, "list builds")
@@ -79,7 +81,7 @@ if not email:
     else:
         print(f"Couldn't read the account email (HTTP {s})")
 s, b = call("GET", f"/v1/apps/{app_id}/betaAppLocalizations")
-loc = next((x for x in b.get("data", []) if x["attributes"]["locale"].startswith("en")), None)
+loc = next((x for x in b.get("data", []) if x["attributes"]["locale"] == primary), None)
 attrs = {"description": DESCRIPTION}
 if email:
     attrs["feedbackEmail"] = email
@@ -88,7 +90,7 @@ if loc:
                 {"data": {"type": "betaAppLocalizations", "id": loc["id"], "attributes": attrs}})
 else:
     s, b = call("POST", "/v1/betaAppLocalizations",
-                {"data": {"type": "betaAppLocalizations", "attributes": {"locale": "en-US", **attrs},
+                {"data": {"type": "betaAppLocalizations", "attributes": {"locale": primary, **attrs},
                           "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
 ok(s, b, f"beta app description (HTTP {s}, {'patched ' + loc['attributes']['locale'] if loc else 'created'})")
 s2, b2 = call("GET", f"/v1/betaAppLocalizations?filter[app]={app_id}")
@@ -96,13 +98,13 @@ print("   localizations now:", [(x["id"][:8], x["attributes"]["locale"], bool(x[
 
 # "What to test" for this build.
 s, b = call("GET", f"/v1/builds/{build_id}/betaBuildLocalizations")
-bl = next((x for x in b.get("data", []) if x["attributes"]["locale"].startswith("en")), None)
+bl = next((x for x in b.get("data", []) if x["attributes"]["locale"] == primary), None)
 if bl:
     s, b = call("PATCH", f"/v1/betaBuildLocalizations/{bl['id']}",
                 {"data": {"type": "betaBuildLocalizations", "id": bl["id"], "attributes": {"whatsNew": WHATS_NEW}}})
 else:
     s, b = call("POST", "/v1/betaBuildLocalizations",
-                {"data": {"type": "betaBuildLocalizations", "attributes": {"locale": "en-US", "whatsNew": WHATS_NEW},
+                {"data": {"type": "betaBuildLocalizations", "attributes": {"locale": primary, "whatsNew": WHATS_NEW},
                           "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
 ok(s, b, "what to test")
 
