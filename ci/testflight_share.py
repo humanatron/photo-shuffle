@@ -67,6 +67,21 @@ if not build:
 build_id = build["id"]
 print(f"Using build {build['attributes']['version']}")
 
+if MODE == "status":
+    s, b = call("GET", f"/v1/builds/{build_id}/betaAppReviewSubmission")
+    data = (b.get("data") or {}) if s == 200 else {}
+    print("Review state:", (data.get("attributes") or {}).get("betaReviewState") or f"none (HTTP {s})")
+    s, b = call("GET", f"/v1/builds/{build_id}/buildBetaDetail")
+    a = (b.get("data") or {}).get("attributes", {})
+    print("External build state:", a.get("externalBuildState"), "| internal:", a.get("internalBuildState"))
+    s, b = call("GET", f"/v1/betaGroups?filter[app]={app_id}")
+    for g in b.get("data", []):
+        ga = g["attributes"]
+        s2, t = call("GET", f"/v1/betaGroups/{g['id']}/betaTesters?limit=200")
+        print(f"Group {ga['name']}: internal={ga.get('isInternalGroup')} publicLink={ga.get('publicLinkEnabled')} "
+              f"{ga.get('publicLink')} testers={len(t.get('data', []))}")
+    sys.exit(0)
+
 # Tester-facing description and feedback email (app level).
 email = os.environ.get("CONTACT_EMAIL", "").strip()
 if not email:
