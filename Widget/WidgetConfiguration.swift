@@ -2,39 +2,6 @@ import AppIntents
 import Photos
 import WidgetKit
 
-/// Built-in things a button can do.
-enum WidgetAction: String, CaseIterable {
-    case next, back, delete, deleteNow, favourite, undo, share, openPhotos, openApp, sweep, empty
-
-    var title: String {
-        switch self {
-        case .next: return "Next"
-        case .back: return "Back (previous photo)"
-        case .delete: return "Delete (adds to To delete)"
-        case .deleteNow: return "Delete now (asks to confirm)"
-        case .favourite: return "Favourite"
-        case .undo: return "Undo"
-        case .share: return "Share"
-        case .openPhotos: return "Open the Photos app"
-        case .sweep: return "Screenshot Sweep game"
-        case .openApp: return "Open Photo Shuffle"
-        case .empty: return "None (hide this button)"
-        }
-    }
-}
-
-/// A colour you can give a button, to tell albums apart at a glance.
-enum ButtonColor: String, AppEnum {
-    case plain, red, orange, yellow, green, mint, teal, blue, indigo, purple, pink, brown
-
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Colour"
-    static let caseDisplayRepresentations: [ButtonColor: DisplayRepresentation] = [
-        .plain: "No colour", .red: "Red", .orange: "Orange", .yellow: "Yellow", .green: "Green",
-        .mint: "Mint", .teal: "Teal", .blue: "Blue", .indigo: "Indigo", .purple: "Purple",
-        .pink: "Pink", .brown: "Brown",
-    ]
-}
-
 /// One choice for a button slot in Edit Widget: a built-in action, or "add to" one of your albums.
 struct SlotEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Button"
@@ -95,9 +62,10 @@ struct SlotQuery: EntityQuery {
 /// Small shows buttons 1 and 2, Medium 1 to 4, Large 1 to 6. Set a button to "None" to remove it.
 struct ShuffleWidgetConfiguration: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Photo Shuffle"
-    static let description = IntentDescription("Each button can be an action or one of your albums. Set any button to None to hide it, or turn off Show buttons.")
+    static let description = IntentDescription("Set up the buttons in the Photo Shuffle app (Settings > Widget), or turn off “Use the app's settings” to choose them here.")
 
     // First in Edit Widget, so it's easy to find.
+    @Parameter(title: "Use the app's settings", default: true) var useAppSettings: Bool
     @Parameter(title: "Show buttons on the photo", default: true) var showButtons: Bool
     @Parameter(title: "Button 1") var slot1: SlotEntity?
     @Parameter(title: "Button 1 colour", default: .plain) var color1: ButtonColor

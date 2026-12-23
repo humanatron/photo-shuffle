@@ -23,6 +23,7 @@ struct MainPhotoScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSettings = false
     @State private var refresh = UUID()
+    @State private var offerSweep = false
 
     private var target: OpenedPhoto? {
         _ = refresh
@@ -57,7 +58,14 @@ struct MainPhotoScreen: View {
                 }
             }
         }
+        .alert("Clear out more screenshots?", isPresented: $offerSweep) {
+            Button("Yes, play Screenshot Sweep") { model.showSweep = true }
+            Button("Not now", role: .cancel) {}
+        } message: {
+            Text("You just deleted a screenshot from the widget. Screenshot Sweep lets you go through the rest in 60 seconds.")
+        }
         .task {
+            checkSweepOffer()
             // Have the first Screenshot Sweep batch ready before the game is even opened.
             PhotoImages.prefetchShuffle()
             SweepImages.prefetch(SweepImages.order(), from: 0)
@@ -69,6 +77,7 @@ struct MainPhotoScreen: View {
                 if !showSettings { model.openedPhoto = nil }
             case .active:
                 refresh = UUID()
+                checkSweepOffer()
                 PhotoImages.prefetchShuffle()
             default:
                 break
@@ -87,16 +96,31 @@ struct MainPhotoScreen: View {
     }
 }
 
+extension MainPhotoScreen {
+    /// After a screenshot was deleted from the widget, ask once whether to play Screenshot Sweep.
+    func checkSweepOffer() {
+        guard AppGroup.defaults.bool(forKey: SharedKeys.suggestSweep) else { return }
+        AppGroup.defaults.set(false, forKey: SharedKeys.suggestSweep)
+        Task {
+            // Let the photo screen settle first.
+            try? await Task.sleep(for: .milliseconds(600))
+            if !model.showSweep { offerSweep = true }
+        }
+    }
+}
+
 /// Everything that isn't the photo: what to shuffle, and widget tips.
 struct SettingsView: View {
     var body: some View {
         TabView {
             RangeView()
-                .tabItem { Label("Shuffle", systemImage: "shuffle") }
+                .tabItem { Label("Photos", systemImage: "photo.stack") }
+            WidgetSetupView()
+                .tabItem { Label("Widget", systemImage: "square.grid.2x2") }
             StatsView()
                 .tabItem { Label("Stats", systemImage: "chart.bar") }
             TipsView()
-                .tabItem { Label("Widget", systemImage: "square.grid.2x2") }
+                .tabItem { Label("Help", systemImage: "questionmark.circle") }
         }
     }
 }

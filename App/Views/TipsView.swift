@@ -26,9 +26,9 @@ struct TipsView: View {
                     Row(symbol: "arrow.up.forward.app", text: "App opens this photo in Photo Shuffle. The gear there has settings and these tips.")
                 }
                 Section {
-                    Text("Choose which buttons show: press and hold the widget, tap Edit Widget, then tap a button and pick “None (hide this button)”. Keep three, one, or none. Or turn off “Show buttons on the photo” at the top for just the photo and arrows.")
+                    Text("Choose the widget's buttons, colours and look in Settings > Widget. Pick “None” to leave a spot empty, or turn off “Show buttons on the photo” for just the photo and arrows.")
                     Text("Use the arrows in the bottom corners for the next or previous photo. To make a photo tap go to the next photo instead, Edit Widget and turn off “Tap photo to open it in the app”.")
-                    Text("Each button's icon and label can have its own colour, to tell albums apart: Edit Widget, then “Button colour”.")
+                    Text("Each button's icon and label can have its own colour, to tell albums apart: Settings > Widget.")
                     Text("To clear out photos: tap the “To delete” button on photos you don't want (the app offers to make this album when you first open it). Later, open that album in Photos, select all and delete. You can swap in any album of your own.")
                 } header: {
                     Text("Tips")
@@ -51,7 +51,7 @@ struct TipsView: View {
                     Text("Buttons don't work while the iPhone is locked. iOS asks you to unlock first.")
                 }
             }
-            .navigationTitle("Widget")
+            .navigationTitle("Help")
             .settingsDoneButton()
         }
     }

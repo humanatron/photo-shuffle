@@ -27,6 +27,11 @@ struct ShuffleRange: Codable, Equatable {
     var albumTitle: String?
     /// Optional so ranges saved by older versions still load.
     var skipScreenshotsSetting: Bool?
+    var orderSetting: ShuffleOrder?
+    var order: ShuffleOrder {
+        get { orderSetting ?? .random }
+        set { orderSetting = newValue }
+    }
     var onDeviceOnlySetting: Bool?
     /// Only photos whose full picture is already stored on this iPhone (no iCloud download).
     var onDeviceOnly: Bool {
@@ -60,6 +65,19 @@ struct ShuffleRange: Codable, Equatable {
             return albumTitle ?? "Album"
         default:
             return kind.title
+        }
+    }
+}
+
+/// How the photos are lined up in the widget.
+enum ShuffleOrder: String, Codable, CaseIterable, Identifiable {
+    case random, newestFirst, oldestFirst
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .random: return "Random"
+        case .newestFirst: return "Newest first"
+        case .oldestFirst: return "Oldest first"
         }
     }
 }

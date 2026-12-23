@@ -30,8 +30,14 @@ struct ScreenshotSweepView: View {
     @State private var haptic = 0
     /// The card whose picture has shown up. The clock only runs while you can see the screenshot.
     @State private var readyID: String?
+    /// Screenshots taken back out of the delete pile on the review grid.
+    @State private var rescued: Set<String> = []
+    /// A quick red or green wash after each decision.
+    @State private var flash: Color?
 
     private var binned: [String] { decisions.filter(\.deleted).map(\.id) }
+    /// What will actually be deleted: everything binned, minus any rescued on the review grid.
+    private var toDelete: [String] { binned.filter { !rescued.contains($0) } }
     private var current: String? { ids.indices.contains(index) ? ids[index] : nil }
 
     var body: some View {
@@ -132,8 +138,18 @@ struct ScreenshotSweepView: View {
                 }
                 if let current {
                     SweepCard(assetID: current) { readyID = $0 }
-                        .overlay(alignment: .topLeading) { stamp("DELETE", .red, visible: drag.width < -40) }
-                        .overlay(alignment: .topTrailing) { stamp("KEEP", .green, visible: drag.width > 40) }
+                        .overlay {
+                            // The card turns red as you drag left, green as you drag right.
+                            let strength = min(abs(drag.width) / 120, 1)
+                            let color: Color = drag.width < 0 ? .red : .green
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(color.opacity(0.35 * strength))
+                                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .stroke(color.opacity(strength), lineWidth: 6))
+                                .allowsHitTesting(false)
+                        }
+                        .overlay { stamp("DELETE", .red, visible: drag.width < -40) }
+                        .overlay { stamp("KEEP", .green, visible: drag.width > 40) }
                         .offset(x: drag.width, y: drag.height * 0.2)
                         .rotationEffect(.degrees(Double(drag.width) / 25))
                         .gesture(
@@ -149,7 +165,10 @@ struct ScreenshotSweepView: View {
                 }
             }
             .frame(maxHeight: .infinity)
-            .padding(.horizontal)
+            .padding(.horizontal, 34)
+            // Always-visible hints: left edge is delete, right edge is keep.
+            .overlay(alignment: .leading) { edgeHint("DELETE", "arrow.left", .red, active: drag.width < -40) }
+            .overlay(alignment: .trailing) { edgeHint("KEEP", "arrow.right", .green, active: drag.width > 40) }
 
             HStack(spacing: 16) {
                 Button { undo() } label: {
@@ -159,11 +178,19 @@ struct ScreenshotSweepView: View {
                 .buttonStyle(.bordered)
                 .disabled(decisions.isEmpty)
                 Button { decide(delete: true) } label: {
-                    Label("Delete", systemImage: "trash").bold().frame(maxWidth: .infinity, minHeight: 54)
+                    VStack(spacing: 2) {
+                        Image(systemName: "trash.fill").font(.title2)
+                        Text("Delete").font(.headline)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 64)
                 }
                 .buttonStyle(.borderedProminent).tint(.red)
                 Button { decide(delete: false) } label: {
-                    Label("Keep", systemImage: "checkmark").bold().frame(maxWidth: .infinity, minHeight: 54)
+                    VStack(spacing: 2) {
+                        Image(systemName: "checkmark.circle.fill").font(.title2)
+                        Text("Keep").font(.headline)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 64)
                 }
                 .buttonStyle(.borderedProminent).tint(.green)
             }
@@ -174,6 +201,9 @@ struct ScreenshotSweepView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(.vertical)
+        .background {
+            (flash ?? .clear).opacity(0.25).ignoresSafeArea().animation(.easeOut(duration: 0.25), value: flash)
+        }
         .onChange(of: index, initial: true) { _, newIndex in SweepImages.prefetch(ids, from: newIndex) }
         .task {
             while phase == .playing && timeLeft > 0 {
@@ -185,72 +215,129 @@ struct ScreenshotSweepView: View {
         }
     }
 
+    private func edgeHint(_ text: String, _ symbol: String, _ color: Color, active: Bool) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: symbol).font(.headline)
+            Text(text)
+                .font(.caption.bold())
+                .fixedSize()
+                .rotationEffect(.degrees(text == "KEEP" ? 90 : -90))
+                .frame(width: 20, height: 60)
+        }
+        .foregroundStyle(color.opacity(active ? 1 : 0.55))
+        .frame(width: 30)
+        .scaleEffect(active ? 1.2 : 1)
+        .animation(.snappy, value: active)
+        .allowsHitTesting(false)
+    }
+
     private func stamp(_ text: String, _ color: Color, visible: Bool) -> some View {
         Text(text)
-            .font(.title.bold())
-            .foregroundStyle(color)
-            .padding(.horizontal, 10).padding(.vertical, 4)
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(color, lineWidth: 3))
-            .rotationEffect(.degrees(text == "KEEP" ? 12 : -12))
-            .padding(24)
+            .font(.system(size: 40, weight: .heavy))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 16).padding(.vertical, 6)
+            .background(color, in: RoundedRectangle(cornerRadius: 12))
+            .rotationEffect(.degrees(text == "KEEP" ? 10 : -10))
             .opacity(visible ? 1 : 0)
+            .allowsHitTesting(false)
     }
 
     // MARK: Results
 
     private var resultsView: some View {
-        VStack(spacing: 18) {
-            Text(phase == .finished ? (cancelled ? "Nothing deleted" : "Swept!") : "Time!")
-                .font(.largeTitle.bold())
-                .foregroundStyle(.white)
-            if newBest {
-                Label("New best score", systemImage: "trophy.fill")
-                    .font(.headline)
-                    .foregroundStyle(.yellow)
-            }
-            VStack(spacing: 10) {
-                statRow("Score", score.formatted())
-                statRow("Screenshots looked at", decisions.count.formatted())
-                statRow(phase == .finished ? "Deleted" : "To delete", binned.count.formatted())
-                statRow(phase == .finished ? "Storage cleared" : "Storage to clear",
-                        (phase == .finished ? freedBytes : pendingBytes).formatted(.byteCount(style: .file)))
-            }
-            .padding()
-            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
+        ScrollView {
+            VStack(spacing: 18) {
+                Text(phase == .finished ? (cancelled ? "Nothing deleted" : "Swept!") : "Time!")
+                    .font(.largeTitle.bold())
+                    .foregroundStyle(.white)
+                if newBest {
+                    Label("New best score", systemImage: "trophy.fill")
+                        .font(.headline)
+                        .foregroundStyle(.yellow)
+                }
+                VStack(spacing: 10) {
+                    statRow("Score", score.formatted())
+                    statRow("Screenshots looked at", decisions.count.formatted())
+                    statRow(phase == .finished ? "Deleted" : "To delete", toDelete.count.formatted())
+                    statRow(phase == .finished ? "Storage cleared" : "Storage to clear",
+                            (phase == .finished ? freedBytes : pendingBytes).formatted(.byteCount(style: .file)))
+                }
+                .padding()
+                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
 
-            if phase == .results {
-                if binned.isEmpty {
-                    Button("Done") { saveScore(); phase = .finished }
-                        .buttonStyle(.borderedProminent)
-                } else {
-                    Button {
-                        Task { await deleteBinned() }
-                    } label: {
-                        Group {
-                            if isDeleting { ProgressView() } else { Text("Delete \(binned.count) screenshots").bold() }
+                if phase == .results && !binned.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Check before deleting. Tap any screenshot to keep it.")
+                            .font(.subheadline)
+                            .foregroundStyle(.white.opacity(0.8))
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 78), spacing: 6)], spacing: 6) {
+                            ForEach(binned, id: \.self) { id in
+                                let kept = rescued.contains(id)
+                                Button {
+                                    if kept { rescued.remove(id) } else { rescued.insert(id) }
+                                    recalcPendingBytes()
+                                } label: {
+                                    AssetThumbnail(assetID: id)
+                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                        .overlay {
+                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                .stroke(kept ? Color.green : Color.red, lineWidth: 3)
+                                        }
+                                        .overlay(alignment: .topTrailing) {
+                                            Image(systemName: kept ? "checkmark.circle.fill" : "trash.circle.fill")
+                                                .font(.title3)
+                                                .foregroundStyle(.white, kept ? Color.green : Color.red)
+                                                .padding(4)
+                                        }
+                                        .opacity(kept ? 0.6 : 1)
+                                }
+                                .buttonStyle(.plain)
+                            }
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.red)
-                    .disabled(isDeleting)
-                    Text("Apple asks you to confirm. They stay in Recently Deleted for 30 days.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
                 }
-            } else {
-                HStack {
-                    Button("Play again") { restart() }
-                        .buttonStyle(.bordered)
-                    Button("Done") { dismiss() }
+
+                if phase == .results {
+                    if toDelete.isEmpty {
+                        Button("Done") { saveScore(); phase = .finished }
+                            .buttonStyle(.borderedProminent)
+                    } else {
+                        Button {
+                            Task { await deleteBinned() }
+                        } label: {
+                            Group {
+                                if isDeleting { ProgressView() } else { Text("Delete \(toDelete.count) screenshots").bold() }
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                        }
                         .buttonStyle(.borderedProminent)
-                        .tint(.orange)
+                        .tint(.red)
+                        .disabled(isDeleting)
+                        Text("Apple asks you to confirm. They stay in Recently Deleted for 30 days.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                } else {
+                    HStack {
+                        Button("Play again") { restart() }
+                            .buttonStyle(.bordered)
+                        Button("Done") { dismiss() }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.orange)
+                    }
                 }
             }
+            .padding(24)
         }
-        .padding(28)
+    }
+
+    private func recalcPendingBytes() {
+        var bytes: Int64 = 0
+        PHAsset.fetchAssets(withLocalIdentifiers: toDelete, options: nil)
+            .enumerateObjects { asset, _, _ in bytes += PhotoLibrary.fileSize(asset) }
+        pendingBytes = bytes
     }
 
     private func statRow(_ label: String, _ value: String) -> some View {
@@ -274,6 +361,7 @@ struct ScreenshotSweepView: View {
         lastDecision = Date()
         newBest = false
         cancelled = false
+        rescued = []
         freedBytes = 0
         phase = .playing
     }
@@ -295,6 +383,11 @@ struct ScreenshotSweepView: View {
         decisions.append(Decision(id: id, deleted: delete, points: points, comboBefore: comboBefore))
         haptic += 1
         drag = .zero
+        flash = delete ? .red : .green
+        Task {
+            try? await Task.sleep(for: .milliseconds(180))
+            flash = nil
+        }
         index += 1
         if index >= ids.count { finishRound() }
     }
@@ -327,8 +420,9 @@ struct ScreenshotSweepView: View {
         isDeleting = true
         defer { isDeleting = false }
         do {
-            freedBytes = try await PhotoLibrary.delete(binned)
-            let gone = Set(binned)
+            SweepImages.markSeen(Array(rescued))
+            freedBytes = try await PhotoLibrary.delete(toDelete)
+            let gone = Set(toDelete)
             ShuffleStore.update { state in gone.forEach { state.remove(id: $0) } }
             WidgetCenter.shared.reloadAllTimelines()
             saveScore()

@@ -43,6 +43,12 @@ struct RangeView: View {
                         }
                     }
 
+                    Picker("Order", selection: $model.range.order) {
+                        ForEach(ShuffleOrder.allCases) { order in
+                            Text(order.title).tag(order)
+                        }
+                    }
+
                     if model.range.kind != .screenshots {
                         Toggle("Skip screenshots", isOn: $model.range.skipScreenshots)
                     }
@@ -92,7 +98,7 @@ struct RangeView: View {
                     Text("Proves the widget can change your photo library on its own. See the Widget tab.")
                 }
             }
-            .navigationTitle("Shuffle")
+            .navigationTitle("Photos")
             .settingsDoneButton()
             .onAppear {
                 albums = PhotoLibrary.userAlbums()

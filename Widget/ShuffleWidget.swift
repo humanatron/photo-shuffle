@@ -46,19 +46,37 @@ struct ShuffleProvider: AppIntentTimelineProvider {
 
     private func makeEntry(_ config: ShuffleWidgetConfiguration, family: WidgetFamily, allowAutoAdvance: Bool) -> ShuffleEntry {
         var entry = ShuffleEntry(date: Date())
-        entry.fillPhoto = config.fillPhoto
-        entry.tapOpensApp = config.tapOpensApp
-        // "Show buttons" off: just the photo and the arrows.
-        let chosenPairs = config.showButtons
-            ? Array(zip(config.slots, config.colors).filter { $0.0.action != .empty }.prefix(family.slotCount))
-            : []
-        let chosen = chosenPairs.map(\.0)
-        entry.colors = chosenPairs.map(\.1)
-        entry.slots = chosen.map { slot in
-            if let albumID = slot.albumID {
-                return .album(id: albumID, title: String(slot.title.dropFirst("Album: ".count)), contains: false)
+        if config.useAppSettings {
+            // Buttons and look chosen in the app.
+            let prefs = WidgetPrefs.load()
+            entry.fillPhoto = prefs.fillPhoto
+            entry.tapOpensApp = prefs.tapOpensApp
+            let pairs = prefs.showButtons
+                ? Array(zip(prefs.slots, prefs.colors).filter { WidgetPrefs.action(of: $0.0) != .empty }.prefix(family.slotCount))
+                : []
+            entry.colors = pairs.map(\.1)
+            entry.slots = pairs.compactMap { slot, _ in
+                if let albumID = WidgetPrefs.albumID(of: slot) {
+                    guard let album = PhotoLibrary.album(albumID) else { return nil }
+                    return .album(id: albumID, title: album.localizedTitle ?? "Album", contains: false)
+                }
+                return .action(WidgetPrefs.action(of: slot) ?? .empty)
             }
-            return .action(slot.action ?? .empty)
+        } else {
+            entry.fillPhoto = config.fillPhoto
+            entry.tapOpensApp = config.tapOpensApp
+            // "Show buttons" off: just the photo and the arrows.
+            let chosenPairs = config.showButtons
+                ? Array(zip(config.slots, config.colors).filter { $0.0.action != .empty }.prefix(family.slotCount))
+                : []
+            let chosen = chosenPairs.map(\.0)
+            entry.colors = chosenPairs.map(\.1)
+            entry.slots = chosen.map { slot in
+                if let albumID = slot.albumID {
+                    return .album(id: albumID, title: String(slot.title.dropFirst("Album: ".count)), contains: false)
+                }
+                return .action(slot.action ?? .empty)
+            }
         }
 
         guard PhotoLibrary.hasFullAccess else {
@@ -116,25 +134,6 @@ struct ShuffleProvider: AppIntentTimelineProvider {
 extension ShuffleEntry {
     func color(at index: Int) -> ButtonColor {
         colors.indices.contains(index) ? colors[index] : .plain
-    }
-}
-
-extension ButtonColor {
-    var swiftUI: Color? {
-        switch self {
-        case .plain: return nil
-        case .red: return .red
-        case .orange: return .orange
-        case .yellow: return .yellow
-        case .green: return .green
-        case .mint: return .mint
-        case .teal: return .teal
-        case .blue: return .blue
-        case .indigo: return .indigo
-        case .purple: return .purple
-        case .pink: return .pink
-        case .brown: return .brown
-        }
     }
 }
 

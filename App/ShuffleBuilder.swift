@@ -11,7 +11,7 @@ enum ShuffleBuilder {
                 let marked = Set(PhotoLibrary.assetIDs(in: album))
                 ids.removeAll { marked.contains($0) }
             }
-            ids.shuffle()
+            if range.order == .random { ids.shuffle() }
             return ids
         }.value
 
@@ -58,6 +58,9 @@ enum ShuffleBuilder {
         }
 
         let options = PHFetchOptions()
+        if range.order != .random {
+            options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: range.order == .oldestFirst)]
+        }
         options.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
 
         let result: PHFetchResult<PHAsset>
