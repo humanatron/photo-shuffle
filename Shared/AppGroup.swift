@@ -37,8 +37,6 @@ enum SharedKeys {
     static let autoAdvance = "autoAdvance"
     static let shuffleRange = "shuffleRange"
     static let finderAlbumID = "finderAlbumID"
-    /// Set when a screenshot is deleted from the widget; the app then offers Screenshot Sweep.
-    static let suggestSweep = "suggestSweep"
 }
 
 enum WidgetKinds {

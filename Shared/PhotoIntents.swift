@@ -65,9 +65,6 @@ struct MarkForDeletionIntent: AppIntent {
         do {
             let album = try await PhotoLibrary.toDeleteAlbum()
             try await PhotoLibrary.add(assetID, to: album)
-            if let asset = PhotoLibrary.asset(assetID), asset.mediaSubtypes.contains(.photoScreenshot) {
-                AppGroup.defaults.set(true, forKey: SharedKeys.suggestSweep)
-            }
             ShuffleStore.update { state in
                 let position = state.ids.firstIndex(of: assetID) ?? state.pointer
                 state.record(HistoryEntry(action: .delete, assetID: assetID, pointerBefore: position,
