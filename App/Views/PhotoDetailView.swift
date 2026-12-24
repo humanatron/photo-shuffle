@@ -221,6 +221,21 @@ struct PhotoDetailView: View {
             }
             .task(id: assetID) { await load() }
         }
+        // Main page: a quiet hint strip under the buttons. It keeps them clear of the Home swipe
+        // and tells people how to leave (iOS does the closing; apps can't close themselves).
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isMain {
+                Label("Swipe up from the bottom to close", systemImage: "chevron.up")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 6)
+                    .padding(.bottom, 2)
+                    .background(.bar)
+                    .overlay(alignment: .top) { Divider() }
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     private func pill(_ title: String, _ symbol: String, _ color: Color) -> some View {
