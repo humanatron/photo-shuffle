@@ -15,4 +15,4 @@
 **How do I hide the widget's buttons?** Settings > Widget, turn off **Show buttons on the photo**.
 
 ## Contact
-Email photoshuffle.support@example.com and include your iPhone model and iOS version.
+Email plaintxt.studio@outlook.com and include your iPhone model and iOS version.

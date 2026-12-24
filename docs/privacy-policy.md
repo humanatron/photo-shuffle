@@ -26,4 +26,4 @@ Photo Shuffle doesn't collect information from anyone, including children.
 If this policy changes, the new version will be posted here with a new date.
 
 ## Contact
-Questions? Email photoshuffle.support@example.com
+Questions? Email plaintxt.studio@outlook.com

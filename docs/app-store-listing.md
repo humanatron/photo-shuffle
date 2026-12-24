@@ -47,8 +47,8 @@ Works on iPhone and iPad with iOS 17 or later.
 First release.
 
 ## URLs
-- Support URL: (support page, see support.md)
-- Privacy Policy URL: (see privacy-policy.md)
+- Support URL: https://humanatron.github.io/photoshuffle-site/support.html
+- Privacy Policy URL: https://humanatron.github.io/photoshuffle-site/privacy.html
 - Marketing URL: optional, leave blank
 
 ## App Privacy answers (App Store Connect > App Privacy)
