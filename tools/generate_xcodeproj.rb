@@ -31,11 +31,12 @@ end
 Dir['App/*.swift'].sort.each { |f| app.add_file_references([app_group.new_file(File.basename(f))]) }
 Dir['App/Views/*.swift'].sort.each { |f| app.add_file_references([views_group.new_file(File.basename(f))]) }
 assets = app_group.new_file('Assets.xcassets')
-app.add_resources([assets])
+app.add_resources([assets, app_group.new_file('PrivacyInfo.xcprivacy')])
 app_group.new_file('Info.plist')
 app_group.new_file('PhotoShuffle.entitlements')
 Dir['Widget/*.swift'].sort.each { |f| widget.add_file_references([widget_group.new_file(File.basename(f))]) }
 widget_group.new_file('Info.plist')
+widget.add_resources([widget_group.new_file('PrivacyInfo.xcprivacy')])
 widget_group.new_file('PhotoShuffleWidget.entitlements')
 
 common = {
@@ -44,7 +45,7 @@ common = {
   'TARGETED_DEVICE_FAMILY' => '1,2',
   'IPHONEOS_DEPLOYMENT_TARGET' => '17.0',
   'SWIFT_VERSION' => '5.0',
-  'MARKETING_VERSION' => '0.1',
+  'MARKETING_VERSION' => '1.0',
   'CURRENT_PROJECT_VERSION' => '1',
   'GENERATE_INFOPLIST_FILE' => 'YES',
   'INFOPLIST_KEY_NSPhotoLibraryUsageDescription' => 'Photo Shuffle shows your photos in its widget and lets you favourite them, add them to albums, and mark them for deletion.',

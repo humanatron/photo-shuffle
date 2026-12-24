@@ -142,13 +142,17 @@ struct PhotoDetailView: View {
                         .accessibilityLabel("Settings")
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        if isMain { AppSuspender.goHome() } else { dismiss() }
-                    } label: {
-                        circleIcon("xmark")
+                // On the main page there's nothing to close: swipe up to leave, like any app.
+                // (Apple doesn't allow apps to close themselves.)
+                if !isMain {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            circleIcon("xmark")
+                        }
+                        .accessibilityLabel("Close")
                     }
-                    .accessibilityLabel(isMain ? "Close app" : "Close")
                 }
                 ToolbarItemGroup(placement: .bottomBar) {
                     Button {
@@ -271,9 +275,9 @@ struct PhotoDetailView: View {
         }
         if startDeleting && !didAutoDelete {
             didAutoDelete = true
-            // From the widget's Delete button: ask right away, then go back to the Home Screen.
+            // From the widget's Delete now button: ask right away.
             try? await Task.sleep(for: .milliseconds(400))
-            if await delete() { AppSuspender.goHome() }
+            await delete()
         }
     }
 
