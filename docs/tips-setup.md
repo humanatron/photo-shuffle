@@ -1,3 +1,4 @@
+1.0 launches free. Tips are switched off in the app (TipJar.enabled = false). These steps are only needed if tips come back in a later update.
 # Turning on tips (Chris's steps)
 
 Tips go through Apple's in-app purchase, so Apple needs your bank and tax details before they work. Only the account holder can do this, from a phone or the Windows laptop.

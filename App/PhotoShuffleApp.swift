@@ -7,7 +7,7 @@ struct PhotoShuffleApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        TipJar.listenForTransactions()
+        if TipJar.enabled { TipJar.listenForTransactions() }
     }
 
     var body: some Scene {

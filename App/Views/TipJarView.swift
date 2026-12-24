@@ -3,6 +3,9 @@ import SwiftUI
 
 /// "Buy me a coffee": optional tips through Apple in-app purchase. No pop-ups; it lives in Settings > Help.
 enum TipJar {
+    /// Off for 1.0 (launching free). Turn on once the tips exist in App Store Connect.
+    static let enabled = false
+
     /// Created in App Store Connect as consumable in-app purchases.
     static let productIDs = [
         "com.humanatron.photoshuffle.tip.small",

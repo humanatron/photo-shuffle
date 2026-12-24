@@ -5,7 +5,7 @@ Written for people who are already searching for a way to clean up their photos.
 **App name (30 max):** Photo Shuffle: Clean & Sort
 **Subtitle (30 max):** Delete screenshots, sort pics
 **Category:** Photo & Video (secondary: Utilities)
-**Price:** Free, with optional tips (Buy me a coffee: $1.99, $4.99, $9.99)
+**Price:** Free
 **Age rating:** 4+
 
 ## Keywords (100 max, comma separated, no spaces)
@@ -39,7 +39,7 @@ Tap the photo to open it. Pinch to zoom, swipe through the rest of that day, sha
 PRIVATE BY DESIGN
 Your photos never leave your iPhone. No accounts, no ads, no tracking, no servers. Nothing is deleted without Apple's own confirmation, and deleted photos stay in Recently Deleted for 30 days.
 
-Photo Shuffle is free. If you find it useful, you can leave a tip in Settings.
+Photo Shuffle is free.
 
 Works on iPhone and iPad with iOS 17 or later.
 
