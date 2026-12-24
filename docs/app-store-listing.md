@@ -1,41 +1,47 @@
 # Photo Shuffle – App Store listing (draft)
 
-**Name:** Photo Shuffle
-**Subtitle (30 max):** Rediscover and tidy your photos
+Written for people who are already searching for a way to clean up their photos. The name, subtitle and keywords are what the App Store search reads, so they use the words those people type. Words in the name and subtitle are left out of the keywords, since Apple already counts them.
+
+**App name (30 max):** Photo Shuffle: Clean & Sort
+**Subtitle (30 max):** Delete screenshots, sort pics
 **Category:** Photo & Video (secondary: Utilities)
-**Age rating:** 4+ (no objectionable content; the app only shows the user's own photos)
-
-## Promotional text (170 max)
-A random photo from your library, right on your Home Screen. Favourite it, file it into an album or clear it out, without opening Photos.
-
-## Description
-Photo Shuffle puts a random photo from your library on your Home Screen, so you see the moments you forgot you had, and lets you sort them as you go.
-
-SORT RIGHT FROM THE WIDGET
-• Favourite a photo, add it to any of your albums, or put it in your To delete album, with one tap.
-• Back and next arrows, and Undo if you tap the wrong thing.
-• Pick your own buttons and colours, or hide the buttons for just the photo.
-
-OPEN IT FULL SCREEN
-• Tap the photo to see it full size. Pinch to zoom and swipe through the other photos from that day.
-• Share it, favourite it, hide it, or check its details: date, place, file name and the albums it's in.
-
-CLEAR OUT THE CLUTTER
-• Delete adds photos to a To delete album. Review them in a grid and delete the whole batch with one confirmation.
-• Screenshot Sweep: a 60-second game for clearing out old screenshots. Swipe left to delete, right to keep, and build a combo for speed. See how much storage you've freed.
-
-YOUR SHUFFLE, YOUR WAY
-• Shuffle all photos, the last month, this year, a date range, one album, screenshots, or "On this day".
-• Random, newest first or oldest first.
-• Skip screenshots, or stick to photos already on your iPhone.
-
-PRIVATE BY DESIGN
-Your photos never leave your device. Photo Shuffle has no accounts, no ads, no tracking and no servers. Nothing is deleted without Apple's own confirmation, and deleted photos stay in Recently Deleted for 30 days.
-
-Works on iPhone and iPad with iOS 17 or later.
+**Price:** Free, with optional tips (Buy me a coffee: $1.99, $4.99, $9.99)
+**Age rating:** 4+
 
 ## Keywords (100 max, comma separated, no spaces)
-photo,widget,shuffle,random,memories,album,organize,declutter,screenshots,cleanup,gallery,favorites
+cleaner,cleanup,declutter,storage,widget,album,organize,random,memories,gallery,camera,roll,swipe
+
+## Promotional text (170 max, can be changed any time without review)
+See your whole camera roll again, not just what Apple picks. File photos into your own albums from the Home Screen, and race the clock to clear out old screenshots.
+
+## Description
+See your whole library again, and tidy it as you go.
+
+YOUR WHOLE CAMERA ROLL, NOT JUST APPLE'S PICKS
+Photo Shuffle puts a random photo from your entire library on your Home Screen: the kids, the trips, the everyday moments that never make it into Memories or Featured Photos. Shuffle everything, one album, a date range, or "On this day".
+
+ORGANIZE FROM YOUR HOME SCREEN
+Sort photos right from the widget, without opening an app.
+• Put a photo into any of your own albums with one tap.
+• Favourite it, skip it, go back, or Undo if you tap the wrong thing.
+• Choose which buttons show and their colours, or hide them for just the photo.
+
+LAUGH AT YOUR OLD SCREENSHOTS
+Screenshot Sweep is a 60-second game for clearing out the clutter. Swipe left to delete, right to keep, and see how fast you can go. Check the grid before anything is deleted, then watch how much storage you freed.
+
+DELETE IN BATCHES
+• The widget's Delete button drops photos in a To delete album.
+• Review them all in a grid, rescue any you want to keep, and delete the batch with one confirmation.
+
+FULL SCREEN WHEN YOU WANT IT
+Tap the photo to open it. Pinch to zoom, swipe through the rest of that day, share it, hide it, or check its date, place and albums.
+
+PRIVATE BY DESIGN
+Your photos never leave your iPhone. No accounts, no ads, no tracking, no servers. Nothing is deleted without Apple's own confirmation, and deleted photos stay in Recently Deleted for 30 days.
+
+Photo Shuffle is free. If you find it useful, you can leave a tip in Settings.
+
+Works on iPhone and iPad with iOS 17 or later.
 
 ## What's New (1.0)
 First release.

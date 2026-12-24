@@ -5,6 +5,7 @@ struct TipsView: View {
     var body: some View {
         NavigationStack {
             List {
+                TipJarSection()
                 Section("Add the widget") {
                     Step(n: 1, text: "Touch and hold an empty spot on your Home Screen until the apps jiggle.")
                     Step(n: 2, text: "Tap Edit in the top corner, then Add Widget.")

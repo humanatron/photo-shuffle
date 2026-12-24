@@ -6,6 +6,10 @@ struct PhotoShuffleApp: App {
     @State private var model = AppModel()
     @Environment(\.scenePhase) private var scenePhase
 
+    init() {
+        TipJar.listenForTransactions()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
