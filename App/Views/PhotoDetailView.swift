@@ -97,6 +97,22 @@ struct PhotoDetailView: View {
                 if sameDay.count > 1 {
                     SameDayStrip(ids: sameDay, selected: $assetID, marked: marked)
                 }
+                if isMain {
+                    HStack {
+                        bottomButtons
+                    }
+                    .font(.title2)
+                    .tint(.white)
+                    .frame(height: 44)
+                    .padding(.horizontal, 28)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
+                    Label("Swipe up from the bottom to close", systemImage: "chevron.up")
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.45))
+                        .padding(.bottom, 2)
+                        .accessibilityHidden(true)
+                }
             }
             .background(Color.black.ignoresSafeArea())
             .toolbar {
@@ -154,47 +170,10 @@ struct PhotoDetailView: View {
                         .accessibilityLabel("Close")
                     }
                 }
-                ToolbarItemGroup(placement: .bottomBar) {
-                    Button {
-                        Task { await toggleFavourite() }
-                    } label: {
-                        Image(systemName: isFavourite ? "heart.fill" : "heart")
+                if !isMain {
+                    ToolbarItemGroup(placement: .bottomBar) {
+                        bottomButtons
                     }
-                    .accessibilityLabel("Favourite")
-                    .sensoryFeedback(.success, trigger: isFavourite) { _, new in new }
-                    Spacer()
-                    Button {
-                        showAlbums = true
-                    } label: {
-                        Image(systemName: "rectangle.stack.badge.plus")
-                    }
-                    .accessibilityLabel("Add to album")
-                    Spacer()
-                    Button {
-                        Task { await undo() }
-                    } label: {
-                        Image(systemName: "arrow.uturn.backward")
-                    }
-                    .accessibilityLabel("Undo")
-                    .disabled(undoStack.isEmpty)
-                    Spacer()
-                    Button {
-                        Task { await share() }
-                    } label: {
-                        if isPreparingShare {
-                            ProgressView()
-                        } else {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                    }
-                    .accessibilityLabel("Share")
-                    Spacer()
-                    Button(role: .destructive) {
-                        Task { await toggleMarked() }
-                    } label: {
-                        Image(systemName: marked.contains(assetID) ? "trash.slash.fill" : "trash")
-                    }
-                    .accessibilityLabel(marked.contains(assetID) ? "Take out of To delete" : "Add to To delete")
                 }
             }
             .toolbarBackground(.visible, for: .bottomBar)
@@ -221,21 +200,6 @@ struct PhotoDetailView: View {
             }
             .task(id: assetID) { await load() }
         }
-        // Main page: a quiet hint strip under the buttons. It keeps them clear of the Home swipe
-        // and tells people how to leave (iOS does the closing; apps can't close themselves).
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isMain {
-                Label("Swipe up from the bottom to close", systemImage: "chevron.up")
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 6)
-                    .padding(.bottom, 2)
-                    .background(.bar)
-                    .overlay(alignment: .top) { Divider() }
-                    .accessibilityHidden(true)
-            }
-        }
     }
 
     private func pill(_ title: String, _ symbol: String, _ color: Color) -> some View {
@@ -246,6 +210,51 @@ struct PhotoDetailView: View {
             .padding(.vertical, 8)
             .background(color.opacity(0.85), in: Capsule())
             .foregroundStyle(.white)
+    }
+
+    /// Favourite, album, undo, share, trash. In the toolbar on pushed screens; on the main page,
+    /// drawn in the page itself so the swipe-up hint can sit underneath, clear of the Home swipe.
+    @ViewBuilder private var bottomButtons: some View {
+        Button {
+            Task { await toggleFavourite() }
+        } label: {
+            Image(systemName: isFavourite ? "heart.fill" : "heart")
+        }
+        .accessibilityLabel("Favourite")
+        .sensoryFeedback(.success, trigger: isFavourite) { _, new in new }
+        Spacer()
+        Button {
+            showAlbums = true
+        } label: {
+            Image(systemName: "rectangle.stack.badge.plus")
+        }
+        .accessibilityLabel("Add to album")
+        Spacer()
+        Button {
+            Task { await undo() }
+        } label: {
+            Image(systemName: "arrow.uturn.backward")
+        }
+        .accessibilityLabel("Undo")
+        .disabled(undoStack.isEmpty)
+        Spacer()
+        Button {
+            Task { await share() }
+        } label: {
+            if isPreparingShare {
+                ProgressView()
+            } else {
+                Image(systemName: "square.and.arrow.up")
+            }
+        }
+        .accessibilityLabel("Share")
+        Spacer()
+        Button(role: .destructive) {
+            Task { await toggleMarked() }
+        } label: {
+            Image(systemName: marked.contains(assetID) ? "trash.slash.fill" : "trash")
+        }
+        .accessibilityLabel(marked.contains(assetID) ? "Take out of To delete" : "Add to To delete")
     }
 
     private func circleIcon(_ symbol: String) -> some View {
