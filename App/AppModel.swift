@@ -25,8 +25,6 @@ final class AppModel {
     var rangeSummary = ""
     var openedPhoto: OpenedPhoto?
     var showSweep = false
-    /// Set by the widget's Settings button or the app icon's "Widget settings" menu item.
-    var showWidgetSettings = false
     private(set) var autoAdvance: Bool = AppGroup.defaults.bool(forKey: SharedKeys.autoAdvance)
     var testStatus: String?
 
@@ -78,10 +76,6 @@ final class AppModel {
         guard url.scheme == AppGroup.urlScheme else { return }
         let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?
             .queryItems?.first(where: { $0.name == "id" })?.value
-        if url.host == "settings" {
-            showWidgetSettings = true
-            return
-        }
         if url.host == "sweep" {
             showSweep = true
             return
