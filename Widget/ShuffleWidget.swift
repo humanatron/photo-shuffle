@@ -23,60 +23,43 @@ struct ShuffleEntry: TimelineEntry {
     var canGoBack = false
     var message: String?
 
-    static let placeholder = ShuffleEntry(date: Date(), slots: ShuffleWidgetConfiguration.defaults.map { .action($0) })
+    static let placeholder = ShuffleEntry(date: Date(), slots: WidgetPrefs.defaultSlots.compactMap { WidgetPrefs.action(of: $0) }.map { .action($0) })
 }
 
-struct ShuffleProvider: AppIntentTimelineProvider {
+struct ShuffleProvider: TimelineProvider {
     func placeholder(in context: Context) -> ShuffleEntry {
         var entry = ShuffleEntry.placeholder
         entry.slots = Array(entry.slots.prefix(context.family.slotCount))
         return entry
     }
 
-    func snapshot(for configuration: ShuffleWidgetConfiguration, in context: Context) async -> ShuffleEntry {
-        makeEntry(configuration, family: context.family, allowAutoAdvance: false)
+    func getSnapshot(in context: Context, completion: @escaping (ShuffleEntry) -> Void) {
+        completion(makeEntry(family: context.family, allowAutoAdvance: false))
     }
 
-    func timeline(for configuration: ShuffleWidgetConfiguration, in context: Context) async -> Timeline<ShuffleEntry> {
-        let entry = makeEntry(configuration, family: context.family, allowAutoAdvance: true)
+    func getTimeline(in context: Context, completion: @escaping (Timeline<ShuffleEntry>) -> Void) {
+        let entry = makeEntry(family: context.family, allowAutoAdvance: true)
         // iOS limits background refreshes, so hourly is the most we ask for. Taps always refresh at once.
         let next = Calendar.current.date(byAdding: .hour, value: 1, to: Date()) ?? Date().addingTimeInterval(3600)
-        return Timeline(entries: [entry], policy: .after(next))
+        completion(Timeline(entries: [entry], policy: .after(next)))
     }
 
-    private func makeEntry(_ config: ShuffleWidgetConfiguration, family: WidgetFamily, allowAutoAdvance: Bool) -> ShuffleEntry {
+    private func makeEntry(family: WidgetFamily, allowAutoAdvance: Bool) -> ShuffleEntry {
         var entry = ShuffleEntry(date: Date())
-        if config.useAppSettings {
-            // Buttons and look chosen in the app.
-            let prefs = WidgetPrefs.load()
-            entry.fillPhoto = prefs.fillPhoto
-            entry.tapOpensApp = prefs.tapOpensApp
-            let pairs = prefs.showButtons
-                ? Array(zip(prefs.slots, prefs.colors).filter { WidgetPrefs.action(of: $0.0) != .empty }.prefix(family.slotCount))
-                : []
-            entry.colors = pairs.map(\.1)
-            entry.slots = pairs.compactMap { slot, _ in
-                if let albumID = WidgetPrefs.albumID(of: slot) {
-                    guard let album = PhotoLibrary.album(albumID) else { return nil }
-                    return .album(id: albumID, title: album.localizedTitle ?? "Album", contains: false)
-                }
-                return .action(WidgetPrefs.action(of: slot) ?? .empty)
+        // Buttons and look come only from the app (Settings > Widget), so there's one place to set them.
+        let prefs = WidgetPrefs.load()
+        entry.fillPhoto = prefs.fillPhoto
+        entry.tapOpensApp = prefs.tapOpensApp
+        let pairs = prefs.showButtons
+            ? Array(zip(prefs.slots, prefs.colors).filter { WidgetPrefs.action(of: $0.0) != .empty }.prefix(family.slotCount))
+            : []
+        entry.colors = pairs.map(\.1)
+        entry.slots = pairs.compactMap { slot, _ in
+            if let albumID = WidgetPrefs.albumID(of: slot) {
+                guard let album = PhotoLibrary.album(albumID) else { return nil }
+                return .album(id: albumID, title: album.localizedTitle ?? "Album", contains: false)
             }
-        } else {
-            entry.fillPhoto = config.fillPhoto
-            entry.tapOpensApp = config.tapOpensApp
-            // "Show buttons" off: just the photo and the arrows.
-            let chosenPairs = config.showButtons
-                ? Array(zip(config.slots, config.colors).filter { $0.0.action != .empty }.prefix(family.slotCount))
-                : []
-            let chosen = chosenPairs.map(\.0)
-            entry.colors = chosenPairs.map(\.1)
-            entry.slots = chosen.map { slot in
-                if let albumID = slot.albumID {
-                    return .album(id: albumID, title: String(slot.title.dropFirst("Album: ".count)), contains: false)
-                }
-                return .action(slot.action ?? .empty)
-            }
+            return .action(WidgetPrefs.action(of: slot) ?? .empty)
         }
 
         guard PhotoLibrary.hasFullAccess else {
@@ -537,9 +520,7 @@ struct EmptyStateView: View {
 
 struct ShuffleWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: WidgetKinds.shuffle,
-                               intent: ShuffleWidgetConfiguration.self,
-                               provider: ShuffleProvider()) { entry in
+        StaticConfiguration(kind: WidgetKinds.shuffle, provider: ShuffleProvider()) { entry in
             ShuffleWidgetView(entry: entry)
         }
         .configurationDisplayName("Photo Shuffle")

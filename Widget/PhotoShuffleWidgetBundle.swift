@@ -5,6 +5,5 @@ import WidgetKit
 struct PhotoShuffleWidgetBundle: WidgetBundle {
     var body: some Widget {
         ShuffleWidget()
-        TestAlbumWidget()
     }
 }

@@ -59,7 +59,7 @@ struct WidgetSetupView: View {
                 Section {
                     Button("How to use the widget") { showTips = true }
                 } footer: {
-                    Text("Widgets follow these settings unless you turn off “Use the app's settings” in Edit Widget (press and hold the widget).")
+                    Text("Every Photo Shuffle widget on your Home Screen uses these settings. Changes show up right away.")
                 }
             }
             .navigationTitle("Widget")

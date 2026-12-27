@@ -11,10 +11,10 @@ struct TipsView: View {
                     Step(n: 2, text: "Tap Edit in the top corner, then Add Widget.")
                     Step(n: 3, text: "Search for Photo Shuffle and pick Small, Medium or Large.")
                 }
-                Section("Set its album and buttons") {
-                    Step(n: 1, text: "Touch and hold the widget and choose Edit Widget.")
+                Section("Set its buttons") {
+                    Step(n: 1, text: "Open Settings > Widget in this app.")
                     Step(n: 2, text: "Choose what each button does: an action, or one of your albums. Small shows buttons 1 and 2, Medium 1 to 4, Large 1 to 6.")
-                    Step(n: 3, text: "Each widget has its own buttons, so you can stack two with different albums.")
+                    Step(n: 3, text: "Every Photo Shuffle widget uses these settings.")
                 }
                 Section("What the buttons do") {
                     Row(symbol: "trash", text: "Delete adds the photo to the “To delete” album and shows the next one. When you're ready, open the app and tap “Review & empty”: Apple asks once for the whole batch.")
@@ -28,7 +28,7 @@ struct TipsView: View {
                 }
                 Section {
                     Text("Choose the widget's buttons, colours and look in Settings > Widget. Pick “None” to leave a spot empty, or turn off “Show buttons on the photo” for just the photo and arrows.")
-                    Text("Use the arrows in the bottom corners for the next or previous photo. To make a photo tap go to the next photo instead, Edit Widget and turn off “Tap photo to open it in the app”.")
+                    Text("Use the arrows in the bottom corners for the next or previous photo. To make a photo tap go to the next photo instead, turn off “Tap photo to open it in the app” in Settings > Widget.")
                     Text("Each button's icon and label can have its own colour, to tell albums apart: Settings > Widget.")
                     Text("To clear out photos: tap the “To delete” button on photos you don't want (the app offers to make this album when you first open it). Later, open that album in Photos, select all and delete. You can swap in any album of your own.")
                 } header: {

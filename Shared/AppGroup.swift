@@ -41,7 +41,6 @@ enum SharedKeys {
 
 enum WidgetKinds {
     static let shuffle = "ShuffleWidget"
-    static let test = "TestAlbumWidget"
 }
 
 /// Links the widget opens in the app.

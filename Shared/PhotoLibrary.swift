@@ -9,7 +9,7 @@ enum PhotoLibraryError: LocalizedError {
         case .noAccess: return "Allow full Photos access in the app"
         case .photoMissing: return "That photo is gone"
         case .albumMissing: return "Album not found"
-        case .noAlbumChosen: return "Pick an album: hold the widget, Edit Widget"
+        case .noAlbumChosen: return "Pick an album in Photo Shuffle: Settings > Widget"
         }
     }
 }
