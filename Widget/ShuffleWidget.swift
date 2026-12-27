@@ -50,9 +50,9 @@ struct ShuffleProvider: AppIntentTimelineProvider {
         entry.fillPhoto = config.fillPhoto
         entry.tapOpensApp = config.tapOpensApp
         // "Show buttons" off: just the photo and the arrows.
-        let chosenPairs = config.showButtons
-            ? Array(zip(config.slots, config.colors).filter { $0.0.action != .empty }.prefix(family.slotCount))
-            : []
+        // Every slot keeps its place: a "None" slot stays an empty gap, so one button can sit bottom right.
+        var chosenPairs = config.showButtons ? Array(zip(config.slots, config.colors).prefix(family.slotCount)) : []
+        if chosenPairs.allSatisfy({ $0.0.action == .empty }) { chosenPairs = [] }
         let chosen = chosenPairs.map(\.0)
         entry.colors = chosenPairs.map(\.1)
         entry.slots = chosen.map { slot in
@@ -115,6 +115,19 @@ struct ShuffleProvider: AppIntentTimelineProvider {
 }
 
 extension ShuffleEntry {
+    /// True when at least one slot shows a button.
+    var hasButtons: Bool { slots.contains { if case .action(.empty) = $0 { return false } else { return true } } }
+
+    /// Slots split into rows, keeping each slot's place; rows with no buttons at all are left out.
+    struct PlacedSlot { let index: Int; let slot: Slot }
+
+    func buttonRows(columns: Int) -> [[PlacedSlot]] {
+        stride(from: 0, to: slots.count, by: columns).map { start in
+            (start..<(start + columns)).map { PlacedSlot(index: $0, slot: $0 < slots.count ? slots[$0] : .action(.empty)) }
+        }
+        .filter { row in row.contains { if case .action(.empty) = $0.slot { return false } else { return true } } }
+    }
+
     func color(at index: Int) -> ButtonColor {
         colors.indices.contains(index) ? colors[index] : .plain
     }
@@ -144,8 +157,8 @@ struct ShuffleWidgetView: View {
             } else {
                 switch family {
                 case .systemSmall: small
-                case .systemMedium: if entry.fillPhoto || entry.slots.isEmpty { fullMedium } else { medium }
-                default: if entry.fillPhoto || entry.slots.isEmpty { fullLarge } else { large }
+                case .systemMedium: if entry.fillPhoto || !entry.hasButtons { fullMedium } else { medium }
+                default: if entry.fillPhoto || !entry.hasButtons { fullLarge } else { large }
                 }
             }
         }
@@ -204,10 +217,10 @@ struct ShuffleWidgetView: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 6) {
                     NavButton(direction: .next, entry: entry)
-                    if !entry.slots.isEmpty {
+                    if entry.hasButtons {
                         // One row for 1 or 2 buttons, two rows for 3 or 4.
                         ButtonGrid(slots: entry.slots, entry: entry, columns: 2, style: .overlay)
-                            .frame(width: 136, height: entry.slots.count > 2 ? 98 : 46)
+                            .frame(width: 136, height: entry.buttonRows(columns: 2).count > 1 ? 98 : 46)
                     }
                 }
             }
@@ -227,9 +240,9 @@ struct ShuffleWidgetView: View {
                     Spacer()
                     NavButton(direction: .next, entry: entry)
                 }
-                if !entry.slots.isEmpty {
+                if entry.hasButtons {
                     ButtonGrid(slots: entry.slots, entry: entry, columns: 3, style: .overlay)
-                        .frame(height: entry.slots.count > 3 ? 92 : 43)
+                        .frame(height: entry.buttonRows(columns: 3).count > 1 ? 92 : 43)
                 }
             }
             .padding(10)
@@ -242,7 +255,7 @@ struct ShuffleWidgetView: View {
             TappablePhoto(entry: entry, cornerRadius: 16)
             ErrorBanner(message: entry.message)
             ButtonGrid(slots: entry.slots, entry: entry, columns: 3)
-                .frame(height: entry.slots.count > 3 ? 96 : 46)
+                .frame(height: entry.buttonRows(columns: 3).count > 1 ? 96 : 46)
         }
         .padding(12)
         .containerBackground(.background, for: .widget)
@@ -358,13 +371,11 @@ struct ButtonGrid: View {
     var style: ActionButton.Style = .labelled
 
     var body: some View {
-        let rows = stride(from: 0, to: slots.count, by: columns).map { Array(slots[$0..<min($0 + columns, slots.count)]) }
         VStack(spacing: 6) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, row in
+            ForEach(Array(entry.buttonRows(columns: columns).enumerated()), id: \.offset) { _, row in
                 HStack(spacing: 6) {
-                    ForEach(Array(row.enumerated()), id: \.offset) { offset, slot in
-                        ActionButton(slot: slot, entry: entry, style: style,
-                                     color: entry.color(at: rowIndex * columns + offset))
+                    ForEach(row, id: \.index) { item in
+                        ActionButton(slot: item.slot, entry: entry, style: style, color: entry.color(at: item.index))
                     }
                 }
             }
@@ -431,7 +442,12 @@ struct ActionButton: View {
         case .openApp:
             Link(destination: DeepLink.photo(id)) { face("App", "arrow.up.forward.app") }
         case .empty:
-            Color.clear
+            // A gap that holds its slot's place.
+            if style == .compact {
+                Color.clear.frame(width: 34, height: 34)
+            } else {
+                Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
     }
 
