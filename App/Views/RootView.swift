@@ -3,13 +3,20 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @AppStorage("albumSetupDone", store: AppGroup.defaults) private var albumSetupDone = false
+    @AppStorage("widgetIntroDone", store: AppGroup.defaults) private var widgetIntroDone = false
 
     var body: some View {
         if model.hasAnyAccess {
             MainPhotoScreen()
-                .sheet(isPresented: Binding(get: { !albumSetupDone },
-                                            set: { if !$0 { albumSetupDone = true } })) {
-                    AlbumSetupView { albumSetupDone = true }
+                // First run, in one sheet: the To delete album, then how to add the widget and
+                // set its buttons in Edit Widget.
+                .sheet(isPresented: Binding(get: { !albumSetupDone || !widgetIntroDone },
+                                            set: { if !$0 { albumSetupDone = true; widgetIntroDone = true } })) {
+                    if !albumSetupDone {
+                        AlbumSetupView { albumSetupDone = true }
+                    } else {
+                        WidgetIntroView { widgetIntroDone = true }
+                    }
                 }
         } else {
             WelcomeView()
