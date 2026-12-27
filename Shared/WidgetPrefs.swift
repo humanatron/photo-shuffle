@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Built-in things a button can do.
 enum WidgetAction: String, CaseIterable {
-    case next, back, delete, deleteNow, favourite, undo, share, openPhotos, openApp, sweep, empty
+    case next, back, delete, deleteNow, favourite, undo, share, openPhotos, openApp, sweep, settings, empty
 
     var title: String {
         switch self {
@@ -17,6 +17,7 @@ enum WidgetAction: String, CaseIterable {
         case .openPhotos: return "Open the Photos app"
         case .sweep: return "Screenshot Sweep game"
         case .openApp: return "Open Photo Shuffle"
+        case .settings: return "Widget settings"
         case .empty: return "None (hide this button)"
         }
     }

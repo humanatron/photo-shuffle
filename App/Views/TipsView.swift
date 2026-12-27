@@ -12,7 +12,7 @@ struct TipsView: View {
                     Step(n: 3, text: "Search for Photo Shuffle and pick Small, Medium or Large.")
                 }
                 Section("Set its buttons") {
-                    Step(n: 1, text: "Open Settings > Widget in this app.")
+                    Step(n: 1, text: "Open Settings > Widget in this app. Shortcut: press and hold the Photo Shuffle app icon and tap Widget settings, or add a Settings button to the widget.")
                     Step(n: 2, text: "Choose what each button does: an action, or one of your albums. Small shows buttons 1 and 2, Medium 1 to 4, Large 1 to 6.")
                     Step(n: 3, text: "Every Photo Shuffle widget uses these settings.")
                 }

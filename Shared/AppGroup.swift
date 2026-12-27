@@ -53,6 +53,8 @@ enum DeepLink {
     static let openPhotos = URL(string: "\(AppGroup.urlScheme)://photos")!
     /// Opens the Screenshot Sweep game.
     static let sweep = URL(string: "\(AppGroup.urlScheme)://sweep")!
+    /// Opens Settings on the Widget tab.
+    static let widgetSettings = URL(string: "\(AppGroup.urlScheme)://settings")!
 
     private static func make(host: String, id: String) -> URL {
         var c = URLComponents()

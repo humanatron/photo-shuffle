@@ -8,7 +8,7 @@ struct WidgetSetupView: View {
     @State private var showTips = false
 
     private let actions: [WidgetAction] = [.empty, .delete, .deleteNow, .favourite, .undo, .share,
-                                           .openPhotos, .openApp, .sweep, .next, .back]
+                                           .openPhotos, .openApp, .sweep, .settings, .next, .back]
 
     var body: some View {
         NavigationStack {

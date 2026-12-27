@@ -22,6 +22,7 @@ struct MainPhotoScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSettings = false
+    @State private var settingsTab = SettingsTab.photos
     @State private var refresh = UUID()
 
     private var target: OpenedPhoto? {
@@ -77,28 +78,43 @@ struct MainPhotoScreen: View {
         .fullScreenCover(isPresented: Binding(get: { model.showSweep }, set: { model.showSweep = $0 })) {
             ScreenshotSweepView()
         }
+        .onChange(of: model.showWidgetSettings, initial: true) { _, show in
+            guard show else { return }
+            model.showWidgetSettings = false
+            settingsTab = .widget
+            showSettings = true
+        }
         .sheet(isPresented: $showSettings, onDismiss: {
+            settingsTab = .photos
             // After changing the range or reshuffling, show the widget's current photo.
             model.openedPhoto = nil
             refresh = UUID()
         }) {
-            SettingsView()
+            SettingsView(tab: $settingsTab)
         }
     }
 }
 
 /// Everything that isn't the photo: what to shuffle, and widget tips.
+enum SettingsTab: Hashable { case photos, widget, stats, help }
+
 struct SettingsView: View {
+    @Binding var tab: SettingsTab
+
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             RangeView()
                 .tabItem { Label("Photos", systemImage: "photo.stack") }
+                .tag(SettingsTab.photos)
             WidgetSetupView()
                 .tabItem { Label("Widget", systemImage: "square.grid.2x2") }
+                .tag(SettingsTab.widget)
             StatsView()
                 .tabItem { Label("Stats", systemImage: "chart.bar") }
+                .tag(SettingsTab.stats)
             TipsView()
                 .tabItem { Label("Help", systemImage: "questionmark.circle") }
+                .tag(SettingsTab.help)
         }
     }
 }
