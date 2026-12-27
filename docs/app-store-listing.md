@@ -68,5 +68,5 @@ No sign-in needed. The app asks for Photos access on first launch. To see the ma
 ## Screenshots needed (Chris)
 - iPhone 6.9" (e.g. iPhone 16/17 Pro Max): 3–5 screenshots, 1320 × 2868 portrait. Apple scales these for smaller iPhones.
 - iPad 13" (because the app supports iPad): 3–5 screenshots, 2064 × 2752 portrait.
-Suggested shots: the widget on the Home Screen, the full-screen photo with the day strip, Screenshot Sweep mid-game, the review grid, Settings > Widget.
+Suggested shots: the widget on the Home Screen, the full-screen photo with the day strip, Screenshot Sweep mid-game, the review grid, the Edit Widget screen.
 Use photos you're happy to make public.

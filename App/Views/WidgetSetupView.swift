@@ -1,74 +1,28 @@
 import SwiftUI
-import WidgetKit
 
-/// Settings > Widget: choose the widget's buttons, their colours, and how it looks.
+/// Settings > Widget: how to set up the widget. Its buttons live in Edit Widget on the Home Screen,
+/// so each widget can have its own.
 struct WidgetSetupView: View {
-    @State private var prefs = WidgetPrefs.load()
-    @State private var albums: [AlbumInfo] = []
     @State private var showTips = false
-
-    private let actions: [WidgetAction] = [.empty, .delete, .deleteNow, .favourite, .undo, .share,
-                                           .openPhotos, .openApp, .sweep, .next, .back]
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Show buttons on the photo", isOn: $prefs.showButtons)
-                    Toggle("Photo fills the widget", isOn: $prefs.fillPhoto)
-                    Toggle("Tap photo to open it in the app", isOn: $prefs.tapOpensApp)
+                    Label("Press and hold the widget on your Home Screen.", systemImage: "hand.tap")
+                    Label("Tap Edit Widget.", systemImage: "slider.horizontal.3")
+                    Label("Choose each button (an action or one of your albums), its colour, and how the photo looks.", systemImage: "square.grid.2x2")
                 } header: {
-                    Text("Look")
+                    Text("Change the widget's buttons")
                 } footer: {
-                    Text("With buttons off you get just the photo and the back and next arrows.")
+                    Text("Small widgets show buttons 1 and 2, Medium 1 to 4, Large all 6. Pick “None” to leave a spot empty. Each widget has its own buttons, so you can stack two with different albums.")
                 }
-
-                if prefs.showButtons {
-                    Section {
-                        ForEach(0..<6, id: \.self) { index in
-                            VStack(alignment: .leading, spacing: 6) {
-                                Picker("Button \(index + 1)", selection: $prefs.slots[index]) {
-                                    ForEach(actions, id: \.self) { action in
-                                        Text(action.title).tag("action:\(action.rawValue)")
-                                    }
-                                    if !albums.isEmpty {
-                                        Divider()
-                                        ForEach(albums) { album in
-                                            Text("Album: \(album.title)").tag("album:\(album.id)")
-                                        }
-                                    }
-                                }
-                                if WidgetPrefs.action(of: prefs.slots[index]) != .empty {
-                                    Picker("Colour", selection: $prefs.colors[index]) {
-                                        ForEach(ButtonColor.allCases, id: \.self) { color in
-                                            Text(color.name).tag(color)
-                                        }
-                                    }
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                    } header: {
-                        Text("Buttons")
-                    } footer: {
-                        Text("Small widgets show buttons 1 and 2, Medium 1 to 4, Large all 6. Pick “None” to leave a spot empty. Album buttons add or remove the photo from that album.")
-                    }
-                }
-
                 Section {
                     Button("How to use the widget") { showTips = true }
-                } footer: {
-                    Text("Every Photo Shuffle widget on your Home Screen uses these settings. Changes show up right away.")
                 }
             }
             .navigationTitle("Widget")
             .settingsDoneButton()
-            .onAppear { albums = PhotoLibrary.userAlbums() }
-            .onChange(of: prefs) { _, new in
-                new.save()
-                WidgetCenter.shared.reloadAllTimelines()
-            }
             .sheet(isPresented: $showTips) { TipsView() }
         }
     }

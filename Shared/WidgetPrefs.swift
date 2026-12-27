@@ -53,8 +53,7 @@ extension ButtonColor {
     }
 }
 
-/// The widget's buttons and look, chosen in the app (Settings > Widget).
-/// The widget's buttons and look. Set only in the app (Settings > Widget).
+/// Saved widget layout from earlier builds. Unused now: each widget sets its own buttons in Edit Widget.
 struct WidgetPrefs: Codable, Equatable {
     /// "action:<name>" or "album:<album id>", six of them.
     var slots: [String] = WidgetPrefs.defaultSlots
