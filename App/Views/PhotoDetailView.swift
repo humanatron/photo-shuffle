@@ -19,6 +19,7 @@ struct PhotoDetailView: View {
     @State private var missing = false
     @State private var dateTaken: String?
     @State private var info: PhotoInfo?
+    @State private var showShortcutSetup = false
     @State private var showInfo = false
     @State private var marked: Set<String> = []
     @State private var undoStack: [UndoStep] = []
@@ -134,6 +135,11 @@ struct PhotoDetailView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        if #available(iOS 27, *) {
+                            Button("Show in Photos", systemImage: "photo.on.rectangle.angled") {
+                                Task { await showInPhotos() }
+                            }
+                        }
                         Button("Open the Photos app", systemImage: "photo.on.rectangle") {
                             if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
                         }
@@ -177,6 +183,12 @@ struct PhotoDetailView: View {
                 }
             }
             .toolbarBackground(.visible, for: .bottomBar)
+            .sheet(isPresented: $showShortcutSetup) {
+                ShowInPhotosSetupView(assetID: assetID) {
+                    showShortcutSetup = false
+                    Task { await showInPhotos() }
+                }
+            }
             .sheet(isPresented: $showInfo) {
                 if let info {
                     PhotoInfoSheet(info: info)
@@ -302,6 +314,18 @@ struct PhotoDetailView: View {
             // From the widget's Delete now button: ask right away.
             try? await Task.sleep(for: .milliseconds(400))
             await delete()
+        }
+    }
+
+    /// Hands the photo to the user's "Open in Photos" shortcut, which opens it in Apple's Photos.
+    /// (Apps can't open one photo in Photos themselves; Shortcuts' Open Photo action can.)
+    private func showInPhotos() async {
+        guard ShowInPhotos.isSetUp else { showShortcutSetup = true; return }
+        do {
+            try await PhotoLibrary.putInFinderAlbum(assetID)
+            ShowInPhotos.run()
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

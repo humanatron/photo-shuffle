@@ -235,8 +235,17 @@ enum PhotoLibrary {
     }
 
     /// Regular albums the user made, for the album pickers.
-    /// The album Find in Photos uses; kept out of album lists.
-    static let finderTitle = "Opened from Shuffle"
+    /// Holds just the photo for "Show in Photos": the user's shortcut finds it there and opens it.
+    /// Kept out of album lists.
+    static let finderTitle = "Show in Photos"
+
+    /// Makes the Show in Photos album hold only this photo.
+    static func putInFinderAlbum(_ assetID: String) async throws {
+        let album = try await findOrCreateAlbum(title: finderTitle, key: "showInPhotosAlbumID")
+        let others = assetIDs(in: album).filter { $0 != assetID }
+        if !others.isEmpty { try await remove(others, from: album) }
+        if !contains(assetID, album: album) { try await add(assetID, to: album) }
+    }
 
     static func userAlbums() -> [AlbumInfo] {
         let result = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: nil)
