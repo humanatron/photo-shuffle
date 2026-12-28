@@ -55,13 +55,22 @@ app_id = b["data"][0]["id"]
 primary = b["data"][0]["attributes"].get("primaryLocale") or "en-US"
 print("Primary language:", primary)
 
-s, b = call("GET", f"/v1/builds?filter[app]={app_id}&sort=-uploadedDate&limit=10")
-ok(s, b, "list builds")
-for item in b.get("data", []):
-    a = item["attributes"]
-    print(f"   build {a.get('version')} state={a.get('processingState')} expired={a.get('expired')}")
-builds = b.get("data", [])
-build = next((x for x in builds if x["attributes"]["version"] == BUILD), None) if BUILD else (builds[0] if builds else None)
+# WAIT_FOR_BUILD=1 (used right after an upload): wait up to 45 minutes for Apple to finish processing.
+wait = os.environ.get("WAIT_FOR_BUILD") == "1" and BUILD
+deadline = time.time() + 45 * 60
+while True:
+    s, b = call("GET", f"/v1/builds?filter[app]={app_id}&sort=-uploadedDate&limit=10")
+    ok(s, b, "list builds")
+    for item in b.get("data", []):
+        a = item["attributes"]
+        print(f"   build {a.get('version')} state={a.get('processingState')} expired={a.get('expired')}")
+    builds = b.get("data", [])
+    build = next((x for x in builds if x["attributes"]["version"] == BUILD), None) if BUILD else (builds[0] if builds else None)
+    ready = build and build["attributes"].get("processingState") == "VALID"
+    if ready or not wait or time.time() > deadline:
+        break
+    print(f"Waiting for Apple to finish processing build {BUILD}...")
+    time.sleep(60)
 if not build:
     print("Build not found"); sys.exit(1)
 build_id = build["id"]
@@ -153,15 +162,17 @@ if MODE == "submit":
         print("No email available; can't submit."); sys.exit(1)
     first, last = os.environ.get("CONTACT_FIRST", "").strip(), os.environ.get("CONTACT_LAST", "").strip()
     phone = os.environ.get("CONTACT_PHONE", "").strip()
-    s, b = call("GET", f"/v1/apps/{app_id}/betaAppReviewDetail")
-    detail_id = b.get("data", {}).get("id")
-    s, b = call("PATCH", f"/v1/betaAppReviewDetails/{detail_id}",
-                {"data": {"type": "betaAppReviewDetails", "id": detail_id,
-                          "attributes": {"contactFirstName": first, "contactLastName": last,
-                                         "contactPhone": phone, "contactEmail": email,
-                                         "demoAccountRequired": False,
-                                         "notes": "No sign-in. The app needs Photos access. Add the widget to try the buttons."}}})
-    ok(s, b, "reviewer contact")
+    # Apple keeps the reviewer contact from earlier submissions; only update it when names are given.
+    if first and last and phone:
+        s, b = call("GET", f"/v1/apps/{app_id}/betaAppReviewDetail")
+        detail_id = b.get("data", {}).get("id")
+        s, b = call("PATCH", f"/v1/betaAppReviewDetails/{detail_id}",
+                    {"data": {"type": "betaAppReviewDetails", "id": detail_id,
+                              "attributes": {"contactFirstName": first, "contactLastName": last,
+                                             "contactPhone": phone, "contactEmail": email,
+                                             "demoAccountRequired": False,
+                                             "notes": "No sign-in. The app needs Photos access. Add the widget to try the buttons."}}})
+        ok(s, b, "reviewer contact")
     time.sleep(10)
     s, b = call("POST", "/v1/betaAppReviewSubmissions",
                 {"data": {"type": "betaAppReviewSubmissions",

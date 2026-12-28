@@ -161,3 +161,32 @@ jobs:
         with:
           name: archive-log
           path: ${{ runner.temp }}/archive.log
+
+  # Every new build also goes to the Friends group (public TestFlight link), via Beta App Review.
+  share-with-friends:
+    name: Send to Friends testers
+    needs: testflight
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: pip install pyjwt cryptography
+      - name: Set up the API key
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          body=$(printf '%s' "$ASC_KEY_P8" | tr -d '\r' | grep -v -- '-----' | tr -d ' \n\t')
+          {
+            echo "-----BEGIN PRIVATE KEY-----"
+            printf '%s\n' "$body" | fold -w 64
+            echo "-----END PRIVATE KEY-----"
+          } > "$RUNNER_TEMP/keys/key.p8"
+      - name: Add the build to Friends and submit it for review
+        env:
+          MODE: submit
+          BUILD_NUMBER: ${{ github.run_number }}
+          WAIT_FOR_BUILD: "1"
+        run: python3 ci/testflight_share.py "$RUNNER_TEMP/keys/key.p8"
