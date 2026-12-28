@@ -12,10 +12,12 @@ BUILD = os.environ.get("BUILD_NUMBER", "").strip()
 BUNDLE_ID = os.environ.get("BUNDLE_ID", "com.humanatron.photoshuffle")
 GROUP = os.environ.get("GROUP_NAME", "Friends")
 key = open(sys.argv[1]).read()
-token = jwt.encode(
-    {"iss": os.environ["ASC_ISSUER_ID"].strip(), "iat": int(time.time()), "exp": int(time.time()) + 1100,
-     "aud": "appstoreconnect-v1"},
-    key, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"].strip(), "typ": "JWT"})
+def make_token():
+    # A fresh token for each call: Apple's tokens last under 20 minutes and we may wait longer for processing.
+    return jwt.encode(
+        {"iss": os.environ["ASC_ISSUER_ID"].strip(), "iat": int(time.time()), "exp": int(time.time()) + 1100,
+         "aud": "appstoreconnect-v1"},
+        key, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"].strip(), "typ": "JWT"})
 
 DESCRIPTION = (
     "Photo Shuffle puts a random photo from your library on your Home Screen and lets you sort it "
@@ -30,7 +32,7 @@ WHATS_NEW = (
 def call(method, path, body=None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request("https://api.appstoreconnect.apple.com" + path, data=data, method=method,
-                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+                                 headers={"Authorization": f"Bearer {make_token()}", "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req) as r:
             raw = r.read()
